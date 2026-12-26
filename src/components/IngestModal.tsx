@@ -9,6 +9,7 @@ interface IngestModalProps {
   csrfToken: string;
   onClose: () => void;
   onIngested: (newItems: InvestigationBundle[], summary: string) => void;
+  onSessionExpired: () => void;
 }
 
 const SAMPLE_CSV = `Acknowledgement Number,Date,Category,Crime Additional Information,Suspect Details,Amount
@@ -20,6 +21,7 @@ export default function IngestModal({
   csrfToken,
   onClose,
   onIngested,
+  onSessionExpired,
 }: IngestModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<'single' | 'batch'>('single');
@@ -62,6 +64,7 @@ export default function IngestModal({
     try {
       const res = await fetch('/api/investigations', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: {
           'Content-Type': 'application/json',
           'x-csrf-token': csrfToken,
@@ -75,6 +78,12 @@ export default function IngestModal({
           liveNetwork,
         }),
       });
+      if (res.status === 401) {
+        setBusy(false);
+        onClose();
+        onSessionExpired();
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setError(data.detail || data.error || 'Failed to orchestrate complaint');
@@ -106,9 +115,16 @@ export default function IngestModal({
       fd.append('file', file);
       const res = await fetch('/api/ingest', {
         method: 'POST',
+        credentials: 'same-origin',
         headers: { 'x-csrf-token': csrfToken },
         body: fd,
       });
+      if (res.status === 401) {
+        setBusy(false);
+        onClose();
+        onSessionExpired();
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || 'Batch ingestion failed');

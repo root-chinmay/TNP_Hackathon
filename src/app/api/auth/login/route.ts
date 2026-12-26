@@ -4,6 +4,7 @@ import { getPlatformState, recordAudit, savePlatformState } from '@/lib/db/store
 import {
   getClientIp,
   getSessionCookieName,
+  isHttpsRequest,
   validateFetchMetadata,
 } from '@/lib/security/auth';
 import {
@@ -153,10 +154,11 @@ export async function POST(req: NextRequest) {
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );
 
-  res.cookies.set(getSessionCookieName(), sessionToken, {
+  const https = isHttpsRequest(req);
+  res.cookies.set(getSessionCookieName(https), sessionToken, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: https,
     path: '/',
     maxAge: 8 * 3600,
   });

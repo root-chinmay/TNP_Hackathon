@@ -4,9 +4,16 @@ import type { SessionPayload, UserRole } from '../types';
 import { timingSafeEqualStr, verifySessionToken } from './crypto';
 import { checkRateLimit } from './rateLimit';
 
-export function getSessionCookieName(): string {
-  // __Host- prefix requires HTTPS Secure attribute; use ncrp_session on local HTTP dev
-  return process.env.NODE_ENV === 'production' ? '__Host-ncrp_session' : 'ncrp_session';
+export function isHttpsRequest(req: NextRequest): boolean {
+  return (
+    req.nextUrl.protocol === 'https:' ||
+    req.headers.get('x-forwarded-proto')?.split(',')[0].trim() === 'https'
+  );
+}
+
+export function getSessionCookieName(isHttps = process.env.NODE_ENV === 'production'): string {
+  // __Host- prefix requires HTTPS Secure attribute; use ncrp_session on plain HTTP
+  return isHttps ? '__Host-ncrp_session' : 'ncrp_session';
 }
 
 export type Permission =
@@ -105,8 +112,13 @@ export function validateFetchMetadata(req: NextRequest): { ok: boolean; reason?:
 
 export async function getActiveSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
-  const token = cookieStore.get(getSessionCookieName())?.value;
-  return verifySessionToken(token);
+  const hostToken = cookieStore.get('__Host-ncrp_session')?.value;
+  if (hostToken) {
+    const parsed = verifySessionToken(hostToken);
+    if (parsed) return parsed;
+  }
+  const stdToken = cookieStore.get('ncrp_session')?.value;
+  return verifySessionToken(stdToken);
 }
 
 export interface AuthGuardOptions {

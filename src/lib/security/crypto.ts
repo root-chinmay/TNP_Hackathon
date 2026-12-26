@@ -8,17 +8,27 @@ import type { AuditLogEntry, SessionPayload } from '../types';
  * - Evidence & audit integrity use SHA-256 hash chaining.
  */
 
-const EPHEMERAL_FALLBACK_KEY = crypto.randomBytes(32).toString('hex');
-
 function getSessionSecret(): string {
-  // Prefer configured secret; fall back to process-scoped key (or deterministic dev secret in non-prod)
+  // 1. Prefer explicitly configured secret (>= 32 chars)
   if (process.env.SESSION_SECRET && process.env.SESSION_SECRET.length >= 32) {
     return process.env.SESSION_SECRET;
   }
-  if (process.env.NODE_ENV !== 'production') {
-    return 'dev-local-ncrp-sentinel-hmac-key-2026-change-in-prod';
+
+  // 2. In serverless deployments (e.g. Vercel), each API route runs in an isolated lambda.
+  // A random per-process key would break sessions across /api/auth/login and /api/investigations.
+  // Derive a stable deployment/project-scoped HMAC secret so all serverless routes share the key.
+  if (process.env.NODE_ENV === 'production') {
+    const deploymentSeed = [
+      process.env.VERCEL_PROJECT_PRODUCTION_URL || '',
+      process.env.VERCEL_URL || '',
+      process.env.VERCEL_GIT_REPO_ID || '',
+      process.env.VERCEL_GIT_COMMIT_SHA || '',
+      'ncrp-sentinel-serverless-hmac-key-2026',
+    ].join('|');
+    return crypto.createHash('sha256').update(deploymentSeed).digest('hex');
   }
-  return EPHEMERAL_FALLBACK_KEY;
+
+  return 'dev-local-ncrp-sentinel-hmac-key-2026-change-in-prod';
 }
 
 export function hashPassword(password: string, existingSalt?: string): string {
@@ -89,6 +99,34 @@ export function timingSafeEqualStr(a: string, b: string): boolean {
   const bufB = Buffer.from(b, 'utf8');
   if (bufA.length !== bufB.length) return false;
   return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export function signServerPayload<T>(data: T): string {
+  const encoded = Buffer.from(JSON.stringify(data), 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(encoded)
+    .digest('base64url');
+  return `${encoded}.${sig}`;
+}
+
+export function verifyServerPayload<T>(token: string | undefined | null): T | null {
+  if (!token || typeof token !== 'string') return null;
+  const dotIndex = token.indexOf('.');
+  if (dotIndex <= 0) return null;
+  const encoded = token.slice(0, dotIndex);
+  const sig = token.slice(dotIndex + 1);
+  if (!encoded || !sig) return null;
+  const expectedSig = crypto
+    .createHmac('sha256', getSessionSecret())
+    .update(encoded)
+    .digest('base64url');
+  if (!timingSafeEqualStr(sig, expectedSig)) return null;
+  try {
+    return JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')) as T;
+  } catch {
+    return null;
+  }
 }
 
 export function computeAuditEntryHash(

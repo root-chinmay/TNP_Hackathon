@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getPlatformState, recordAudit } from '@/lib/db/store';
-import { getActiveSession, getSessionCookieName, validateFetchMetadata } from '@/lib/security/auth';
+import {
+  getActiveSession,
+  getSessionCookieName,
+  isHttpsRequest,
+  validateFetchMetadata,
+} from '@/lib/security/auth';
 
 export const runtime = 'nodejs';
 
@@ -35,13 +40,31 @@ export async function POST(req: NextRequest) {
     }
   );
 
-  res.cookies.set(getSessionCookieName(), '', {
+  const https = isHttpsRequest(req);
+  res.cookies.set(getSessionCookieName(https), '', {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: https,
     path: '/',
     maxAge: 0,
   });
+  if (!https) {
+    res.cookies.set('__Host-ncrp_session', '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: true,
+      path: '/',
+      maxAge: 0,
+    });
+  } else {
+    res.cookies.set('ncrp_session', '', {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: false,
+      path: '/',
+      maxAge: 0,
+    });
+  }
 
   return res;
 }

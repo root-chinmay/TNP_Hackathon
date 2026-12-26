@@ -584,14 +584,20 @@ export default function DashboardApp() {
         open={ingestOpen}
         csrfToken={csrfToken}
         onClose={() => setIngestOpen(false)}
+        onSessionExpired={() => {
+          setUser(null);
+          setCsrfToken('');
+        }}
         onIngested={(newItems, summary) => {
           if (newItems.length > 0) {
-            setInvestigations((prev) => [...newItems, ...prev]);
+            setInvestigations((prev) => {
+              const existingIds = new Set(newItems.map((n) => n.indicator.indicatorId));
+              return [...newItems, ...prev.filter((p) => !existingIds.has(p.indicator.indicatorId))];
+            });
             setSelectedId(newItems[0].indicator.indicatorId);
             setView('detail');
           }
           setToast(summary);
-          loadWorkspace();
         }}
       />
     </div>
