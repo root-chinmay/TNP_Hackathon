@@ -84,6 +84,12 @@ export default function DashboardApp() {
     checkSession();
   }, [loadWorkspace]);
 
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 10000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   function toggleTheme() {
     const next = theme === 'daylight' ? 'night' : 'daylight';
     setTheme(next);

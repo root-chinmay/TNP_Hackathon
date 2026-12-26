@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import {
   AlertTriangle,
@@ -81,6 +81,18 @@ export default function InvestigationDetail({
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errMsg, setErrMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!statusMsg) return;
+    const timer = setTimeout(() => setStatusMsg(null), 10000);
+    return () => clearTimeout(timer);
+  }, [statusMsg]);
+
+  useEffect(() => {
+    if (!errMsg) return;
+    const timer = setTimeout(() => setErrMsg(null), 10000);
+    return () => clearTimeout(timer);
+  }, [errMsg]);
 
   const {
     complaint,
@@ -343,15 +355,35 @@ export default function InvestigationDetail({
         </div>
 
         {(statusMsg || errMsg) && (
-          <div className="mt-3">
+          <div className="mt-3 space-y-2">
             {statusMsg && (
-              <div role="status" className="rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-2 text-xs text-[var(--status-ok-text)]">
-                {statusMsg}
+              <div
+                role="status"
+                className="rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-2 text-xs text-[var(--status-ok-text)] flex items-center justify-between gap-2 font-medium"
+              >
+                <span>{statusMsg}</span>
+                <button
+                  type="button"
+                  onClick={() => setStatusMsg(null)}
+                  className="font-mono underline cursor-pointer shrink-0"
+                >
+                  Dismiss
+                </button>
               </div>
             )}
             {errMsg && (
-              <div role="alert" className="rounded border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] px-3 py-2 text-xs text-[var(--status-critical-text)]">
-                {errMsg}
+              <div
+                role="alert"
+                className="rounded border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] px-3 py-2 text-xs text-[var(--status-critical-text)] flex items-center justify-between gap-2 font-medium"
+              >
+                <span>{errMsg}</span>
+                <button
+                  type="button"
+                  onClick={() => setErrMsg(null)}
+                  className="font-mono underline cursor-pointer shrink-0"
+                >
+                  Dismiss
+                </button>
               </div>
             )}
           </div>
