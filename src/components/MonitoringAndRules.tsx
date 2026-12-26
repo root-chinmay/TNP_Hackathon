@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Activity, Bell, Check, Sliders, Lock, Plus, RefreshCw } from 'lucide-react';
 import type { MonitoringRecord, RiskConfig, UserRole } from '@/lib/types';
+import StatusBanner from './StatusBanner';
 
 interface MonitoringPanelProps {
   monitors: MonitoringRecord[];
@@ -18,11 +19,15 @@ export function MonitoringPanel({
   onRefresh,
 }: MonitoringPanelProps) {
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ text: string; id: number } | null>(null);
+  const [err, setErr] = useState<{ text: string; id: number } | null>(null);
+  const clearMsg = useCallback(() => setMsg(null), []);
+  const clearErr = useCallback(() => setErr(null), []);
 
   async function runSweep() {
     setBusy(true);
     setMsg(null);
+    setErr(null);
     const res = await fetch('/api/monitoring', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-csrf-token': csrfToken },
@@ -31,10 +36,10 @@ export function MonitoringPanel({
     const data = await res.json();
     setBusy(false);
     if (res.ok) {
-      setMsg(`Agent 8 sweep finished across ${data.monitors.length} monitored domain(s).`);
+      setMsg({ text: `Agent 8 sweep finished across ${data.monitors.length} monitored domain(s).`, id: Date.now() });
       onRefresh();
     } else {
-      setMsg(data.detail || data.error || 'Sweep failed');
+      setErr({ text: data.detail || data.error || 'Sweep failed', id: Date.now() });
     }
   }
 
@@ -70,11 +75,8 @@ export function MonitoringPanel({
         )}
       </div>
 
-      {msg && (
-        <div role="status" className="rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-4 py-2.5 text-xs text-[var(--status-ok-text)]">
-          {msg}
-        </div>
-      )}
+      <StatusBanner message={msg?.text ?? null} triggerId={msg?.id} variant="success" onDismiss={clearMsg} />
+      <StatusBanner message={err?.text ?? null} triggerId={err?.id} variant="error" onDismiss={clearErr} />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {monitors.map((m) => (
@@ -169,8 +171,10 @@ export function RulesConfigPanel({
   const [newBlacklist, setNewBlacklist] = useState('');
   const [newCategory, setNewCategory] = useState('');
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ text: string; id: number } | null>(null);
+  const [err, setErr] = useState<{ text: string; id: number } | null>(null);
+  const clearRuleMsg = useCallback(() => setMsg(null), []);
+  const clearRuleErr = useCallback(() => setErr(null), []);
 
   const isAdmin = userRole === 'ADMIN';
   const sum = Number((cw.D + cw.W + cw.P + cw.T + cw.H).toFixed(2));
@@ -194,11 +198,11 @@ export function RulesConfigPanel({
     const data = await res.json();
     setBusy(false);
     if (!res.ok) {
-      setErr(data.detail || data.error || 'Failed to save rules');
+      setErr({ text: data.detail || data.error || 'Failed to save rules', id: Date.now() });
     } else {
       setNewBlacklist('');
       setNewCategory('');
-      setMsg(`Saved rule set ${data.riskConfig.version} and recalculated all scoped investigations.`);
+      setMsg({ text: `Saved rule set ${data.riskConfig.version} and recalculated all scoped investigations.`, id: Date.now() });
       onSaved();
     }
   }
@@ -323,16 +327,8 @@ export function RulesConfigPanel({
           </table>
         </div>
 
-        {msg && (
-          <div role="status" className="rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] p-3 text-xs text-[var(--status-ok-text)]">
-            {msg}
-          </div>
-        )}
-        {err && (
-          <div role="alert" className="rounded border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-xs text-[var(--status-critical-text)]">
-            {err}
-          </div>
-        )}
+        <StatusBanner message={msg?.text ?? null} triggerId={msg?.id} variant="success" onDismiss={clearRuleMsg} />
+        <StatusBanner message={err?.text ?? null} triggerId={err?.id} variant="error" onDismiss={clearRuleErr} />
 
         {isAdmin && (
           <button

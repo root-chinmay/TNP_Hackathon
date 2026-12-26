@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import {
   AlertTriangle,
@@ -23,6 +23,7 @@ import type {
   WebsiteCategory,
 } from '@/lib/types';
 import InfrastructureGraph from './InfrastructureGraph';
+import StatusBanner from './StatusBanner';
 
 interface InvestigationDetailProps {
   investigation: InvestigationBundle;
@@ -79,20 +80,12 @@ export default function InvestigationDetail({
       : investigation.riskAssessment.redFlags.filter((f) => f.applies).map((f) => f.id)
   );
   const [busy, setBusy] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [errMsg, setErrMsg] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!statusMsg) return;
-    const timer = setTimeout(() => setStatusMsg(null), 10000);
-    return () => clearTimeout(timer);
-  }, [statusMsg]);
-
-  useEffect(() => {
-    if (!errMsg) return;
-    const timer = setTimeout(() => setErrMsg(null), 10000);
-    return () => clearTimeout(timer);
-  }, [errMsg]);
+  const [statusMsg, setStatusMsg] = useState<{ text: string; id: number } | null>(null);
+  const [errMsg, setErrMsg] = useState<{ text: string; id: number } | null>(null);
+  const showStatus = useCallback((text: string) => setStatusMsg({ text, id: Date.now() }), []);
+  const showErr = useCallback((text: string) => setErrMsg({ text, id: Date.now() }), []);
+  const clearStatus = useCallback(() => setStatusMsg(null), []);
+  const clearErr = useCallback(() => setErrMsg(null), []);
 
   const {
     complaint,
@@ -136,16 +129,16 @@ export default function InvestigationDetail({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrMsg(data.detail || data.error || 'Inspection failed');
+        showErr(data.detail || data.error || 'Inspection failed');
       } else {
         onUpdated(
           data.investigation,
           `Re-ran 8-agent pipeline (${liveNetwork ? 'live SSRF-guarded' : 'offline sandbox'}).`
         );
-        setStatusMsg('Agent pipeline completed and evidence manifest updated.');
+        showStatus('Agent pipeline completed and evidence manifest updated.');
       }
     } catch {
-      setErrMsg('Network error during inspection');
+      showErr('Network error during inspection');
     } finally {
       setBusy(false);
     }
@@ -169,7 +162,7 @@ export default function InvestigationDetail({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrMsg(data.detail || data.error || 'Failed to save verification');
+        showErr(data.detail || data.error || 'Failed to save verification');
       } else {
         onUpdated(
           {
@@ -179,10 +172,10 @@ export default function InvestigationDetail({
           },
           `Officer verification recorded: ${data.review.decision}`
         );
-        setStatusMsg(`Verification recorded (${data.review.decision}).`);
+        showStatus(`Verification recorded (${data.review.decision}).`);
       }
     } catch {
-      setErrMsg('Network error saving review');
+      showErr('Network error saving review');
     } finally {
       setBusy(false);
     }
@@ -199,16 +192,16 @@ export default function InvestigationDetail({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrMsg(data.detail || data.error || 'Notice generation blocked');
+        showErr(data.detail || data.error || 'Notice generation blocked');
       } else {
         onUpdated(
           { ...investigation, notices: [data.notice, ...notices] },
           `Draft Section 79(3)(b) notice ${data.notice.noticeId} created.`
         );
-        setStatusMsg(`Draft Notice ${data.notice.noticeId} generated (SHA-256 verified).`);
+        showStatus(`Draft Notice ${data.notice.noticeId} generated (SHA-256 verified).`);
       }
     } catch {
-      setErrMsg('Network error generating notice');
+      showErr('Network error generating notice');
     } finally {
       setBusy(false);
     }
@@ -225,13 +218,13 @@ export default function InvestigationDetail({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrMsg(data.detail || data.error || 'Could not enable monitoring');
+        showErr(data.detail || data.error || 'Could not enable monitoring');
       } else {
-        setStatusMsg(`Domain ${domainIntel.domain} added to 6h periodic monitoring.`);
+        showStatus(`Domain ${domainIntel.domain} added to 6h periodic monitoring.`);
         onRefreshAll();
       }
     } catch {
-      setErrMsg('Network error enabling monitoring');
+      showErr('Network error enabling monitoring');
     } finally {
       setBusy(false);
     }
@@ -356,36 +349,18 @@ export default function InvestigationDetail({
 
         {(statusMsg || errMsg) && (
           <div className="mt-3 space-y-2">
-            {statusMsg && (
-              <div
-                role="status"
-                className="rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-2 text-xs text-[var(--status-ok-text)] flex items-center justify-between gap-2 font-medium"
-              >
-                <span>{statusMsg}</span>
-                <button
-                  type="button"
-                  onClick={() => setStatusMsg(null)}
-                  className="font-mono underline cursor-pointer shrink-0"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
-            {errMsg && (
-              <div
-                role="alert"
-                className="rounded border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] px-3 py-2 text-xs text-[var(--status-critical-text)] flex items-center justify-between gap-2 font-medium"
-              >
-                <span>{errMsg}</span>
-                <button
-                  type="button"
-                  onClick={() => setErrMsg(null)}
-                  className="font-mono underline cursor-pointer shrink-0"
-                >
-                  Dismiss
-                </button>
-              </div>
-            )}
+            <StatusBanner
+              message={statusMsg?.text ?? null}
+              triggerId={statusMsg?.id}
+              variant="success"
+              onDismiss={clearStatus}
+            />
+            <StatusBanner
+              message={errMsg?.text ?? null}
+              triggerId={errMsg?.id}
+              variant="error"
+              onDismiss={clearErr}
+            />
           </div>
         )}
       </section>

@@ -23,6 +23,7 @@ import {
 import type { InvestigationBundle, MonitoringRecord, RiskConfig } from '@/lib/types';
 import LoginGate, { type AuthUser } from './LoginGate';
 import PoliceEmblem from './PoliceEmblem';
+import StatusBanner from './StatusBanner';
 import InfrastructureGraph from './InfrastructureGraph';
 import IngestModal from './IngestModal';
 import InvestigationDetail from './InvestigationDetail';
@@ -49,7 +50,11 @@ export default function DashboardApp() {
   const [riskFilter, setRiskFilter] = useState<string>('ALL');
   const [sortBy, setSortBy] = useState<'score' | 'date'>('score');
   const [ingestOpen, setIngestOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ text: string; id: number } | null>(null);
+  const showToast = useCallback((text: string) => {
+    setToast({ text, id: Date.now() });
+  }, []);
+  const clearToast = useCallback(() => setToast(null), []);
 
   const loadWorkspace = useCallback(async () => {
     const res = await fetch('/api/investigations');
@@ -83,12 +88,6 @@ export default function DashboardApp() {
     }
     checkSession();
   }, [loadWorkspace]);
-
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 10000);
-    return () => clearTimeout(timer);
-  }, [toast]);
 
   function toggleTheme() {
     const next = theme === 'daylight' ? 'night' : 'daylight';
@@ -271,17 +270,12 @@ export default function DashboardApp() {
       </header>
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-6 space-y-5">
-        {toast && (
-          <div
-            role="status"
-            className="rounded-md border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-4 py-3 text-xs text-[var(--status-ok-text)] flex items-center justify-between gap-2 font-medium"
-          >
-            <span>{toast}</span>
-            <button type="button" onClick={() => setToast(null)} className="font-mono underline cursor-pointer">
-              Dismiss
-            </button>
-          </div>
-        )}
+        <StatusBanner
+          message={toast?.text ?? null}
+          triggerId={toast?.id}
+          variant="success"
+          onDismiss={clearToast}
+        />
 
         {/* VIEW: COMMAND REGISTER */}
         {view === 'overview' && (
@@ -549,7 +543,7 @@ export default function DashboardApp() {
                     item.indicator.indicatorId === updated.indicator.indicatorId ? updated : item
                   )
                 );
-                setToast(message);
+                showToast(message);
               }}
               onRefreshAll={loadWorkspace}
             />
@@ -603,7 +597,7 @@ export default function DashboardApp() {
             setSelectedId(newItems[0].indicator.indicatorId);
             setView('detail');
           }
-          setToast(summary);
+          showToast(summary);
         }}
       />
     </div>
