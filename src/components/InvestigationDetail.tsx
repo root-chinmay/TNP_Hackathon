@@ -102,13 +102,13 @@ export default function InvestigationDetail({
   function riskBadgeClass(level: string) {
     switch (level) {
       case 'Critical':
-        return 'bg-red-500/15 text-red-300 border-red-500/40';
+        return 'bg-[var(--status-critical-bg)] text-[var(--status-critical-text)] border-[var(--status-critical-border)]';
       case 'High':
-        return 'bg-amber-500/15 text-amber-300 border-amber-500/40';
+        return 'bg-[var(--status-high-bg)] text-[var(--status-high-text)] border-[var(--status-high-border)]';
       case 'Medium':
-        return 'bg-cyan-500/15 text-cyan-300 border-cyan-500/40';
+        return 'bg-[var(--status-medium-bg)] text-[var(--status-medium-text)] border-[var(--status-medium-border)]';
       default:
-        return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40';
+        return 'bg-[var(--status-ok-bg)] text-[var(--status-ok-text)] border-[var(--status-ok-border)]';
     }
   }
 
@@ -165,7 +165,7 @@ export default function InvestigationDetail({
             indicator: { ...indicator, status: data.indicatorStatus },
             review: data.review,
           },
-          `Human verification recorded: ${data.review.decision}`
+          `Officer verification recorded: ${data.review.decision}`
         );
         setStatusMsg(`Verification recorded (${data.review.decision}).`);
       }
@@ -244,7 +244,6 @@ export default function InvestigationDetail({
     doc.save(`Section79_3b_Draft_${complaint.ncrpReference}.pdf`);
   }
 
-  // Render complaint narrative with highlighted extracted span
   const nar = complaint.narrative;
   const sIdx = Math.max(0, Math.min(indicator.startOffset, nar.length));
   const eIdx = Math.max(sIdx, Math.min(indicator.endOffset, nar.length));
@@ -252,31 +251,31 @@ export default function InvestigationDetail({
 
   return (
     <div className="space-y-5">
-      {/* Header Wireframe Banner (Addendum §5) */}
-      <section className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 shadow-lg">
+      {/* Official Case Docket Banner */}
+      <section className="official-panel p-5 border-t-4 border-t-[var(--police-navy)]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-cyan-500/15 text-[var(--accent-cyan)] border border-cyan-500/30">
+              <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded bg-[var(--bg-masthead)] text-[#E5C16C]">
                 {complaint.ncrpReference}
               </span>
               <span className="text-xs font-mono text-[var(--text-muted)]">
                 {indicator.indicatorId} · {indicator.type}
               </span>
-              <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--bg-inset)] border border-[var(--border-subtle)]">
+              <span className="text-xs font-mono px-2 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--border-subtle)] text-[var(--text-primary)]">
                 Status: {indicator.status}
               </span>
               {complaint.promptInjectionDetected && (
-                <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/40">
+                <span className="inline-flex items-center gap-1 text-xs font-mono px-2 py-0.5 rounded border border-[var(--status-high-border)] bg-[var(--status-high-bg)] text-[var(--status-high-text)]">
                   <ShieldCheck className="w-3.5 h-3.5" /> Prompt Injection Quarantined
                 </span>
               )}
             </div>
-            <h2 className="text-xl sm:text-2xl font-bold font-mono break-all">
+            <h2 className="text-xl sm:text-2xl font-bold font-mono break-all text-[var(--text-primary)]">
               {domainIntel.domain}
             </h2>
             <p className="text-xs text-[var(--text-secondary)]">
-              Reported: {complaint.reportedDate} · Category: {complaint.categoryReported} · Loss: INR{' '}
+              Reported: {complaint.reportedDate} · Category: {complaint.categoryReported} · Reported Loss: INR{' '}
               {complaint.amountReportedInr.toLocaleString('en-IN')}
             </p>
           </div>
@@ -284,25 +283,25 @@ export default function InvestigationDetail({
           <div className="flex flex-wrap items-center gap-4">
             <div className="text-left lg:text-right">
               <div className="text-[11px] font-mono uppercase text-[var(--text-muted)]">
-                Human Verification
+                Officer Verification
               </div>
-              <div className="text-sm font-bold">{review.decision}</div>
-              <div className="text-[11px] text-[var(--text-secondary)]">
-                Rule Set: {riskAssessment.ruleVersion}
+              <div className="text-sm font-bold text-[var(--text-primary)]">{review.decision}</div>
+              <div className="text-[11px] text-[var(--text-muted)] font-mono">
+                Policy: {riskAssessment.ruleVersion}
               </div>
             </div>
 
-            <div className={`rounded-xl border px-4 py-2.5 text-center ${riskBadgeClass(riskAssessment.riskLevel)}`}>
-              <div className="text-[10px] font-mono uppercase">Weighted Score</div>
+            <div className={`rounded-md border px-4 py-2 text-center ${riskBadgeClass(riskAssessment.riskLevel)}`}>
+              <div className="text-[10px] font-mono uppercase font-semibold">Weighted Score</div>
               <div className="text-2xl font-extrabold font-mono">
                 {riskAssessment.overallScore}/100
               </div>
-              <div className="text-xs font-bold">{riskAssessment.riskLevel}</div>
+              <div className="text-xs font-bold uppercase">{riskAssessment.riskLevel}</div>
             </div>
           </div>
         </div>
 
-        {/* Action Bar */}
+        {/* Action Toolbar */}
         <div className="mt-4 pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-2">
             {userRole !== 'ANALYST' && (
@@ -311,7 +310,7 @@ export default function InvestigationDetail({
                   type="button"
                   disabled={busy}
                   onClick={() => handleInspect(false)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   <RefreshCw className="w-3.5 h-3.5" /> Re-Run Offline Agents
                 </button>
@@ -319,7 +318,7 @@ export default function InvestigationDetail({
                   type="button"
                   disabled={busy}
                   onClick={() => handleInspect(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 px-3 py-1.5 text-xs font-semibold text-[var(--accent-cyan)] cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded bg-[var(--police-navy)] hover:bg-[var(--police-navy-hover)] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer disabled:opacity-50"
                 >
                   <Globe className="w-3.5 h-3.5" /> Live SSRF-Guarded Probe
                 </button>
@@ -327,7 +326,7 @@ export default function InvestigationDetail({
                   type="button"
                   disabled={busy}
                   onClick={handleAddMonitoring}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] px-3 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   <Activity className="w-3.5 h-3.5" /> Add to 6h Monitoring
                 </button>
@@ -337,21 +336,21 @@ export default function InvestigationDetail({
 
           <a
             href={`/api/investigations/${indicator.indicatorId}/report?format=html`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-semibold text-emerald-300"
+            className="inline-flex items-center gap-1.5 rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--status-ok-text)]"
           >
-            <FileCode2 className="w-3.5 h-3.5" /> Export Self-Contained HTML Report
+            <FileCode2 className="w-3.5 h-3.5" /> Export Offline HTML Intelligence Profile
           </a>
         </div>
 
         {(statusMsg || errMsg) && (
           <div className="mt-3">
             {statusMsg && (
-              <div role="status" className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-300">
+              <div role="status" className="rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-3 py-2 text-xs text-[var(--status-ok-text)]">
                 {statusMsg}
               </div>
             )}
             {errMsg && (
-              <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+              <div role="alert" className="rounded border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] px-3 py-2 text-xs text-[var(--status-critical-text)]">
                 {errMsg}
               </div>
             )}
@@ -359,26 +358,26 @@ export default function InvestigationDetail({
         )}
       </section>
 
-      {/* Navigation Tabs (Addendum §5) */}
-      <nav aria-label="Investigation sections" className="flex flex-wrap gap-2">
+      {/* Formal Docket Sub-Tabs */}
+      <nav aria-label="Investigation sections" className="flex flex-wrap border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] rounded-t-md px-2">
         {(
           [
-            ['overview', 'Overview & Risk'],
-            ['domain', 'Domain & Website'],
-            ['payments', 'Payments & Threat Intel'],
-            ['graph', 'Relationship Graph'],
-            ['evidence', 'Evidence & Agents'],
-            ['review', 'Human Review & Sec 79(3)(b)'],
+            ['overview', '1. Overview & Risk'],
+            ['domain', '2. Domain & Website'],
+            ['payments', '3. Payments & Threat Intel'],
+            ['graph', '4. Relationship Graph'],
+            ['evidence', '5. Evidence & Agents'],
+            ['review', '6. Officer Review & Sec 79(3)(b)'],
           ] as [DetailTab, string][]
         ).map(([key, label]) => (
           <button
             key={key}
             type="button"
             onClick={() => setTab(key)}
-            className={`px-3.5 py-2 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+            className={`px-3.5 py-2.5 text-xs font-semibold border-b-2 transition cursor-pointer ${
               tab === key
-                ? 'border-[var(--accent-cyan)] bg-cyan-500/15 text-[var(--accent-cyan)]'
-                : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'border-[var(--police-gold)] text-[var(--police-navy)] bg-[var(--bg-elevated)]'
+                : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             {label}
@@ -389,23 +388,24 @@ export default function InvestigationDetail({
       {/* TAB 1: OVERVIEW & RISK */}
       {tab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-7 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold">Deterministic Weighted Risk Assessment</h3>
+          <div className="lg:col-span-7 official-panel p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+              <h3 className="text-sm font-bold uppercase tracking-wider">
+                Deterministic Weighted Risk Assessment
+              </h3>
               <span className="text-xs font-mono text-[var(--text-muted)]">
-                Confidence: {Math.round(riskAssessment.aiConfidence * 100)}%
+                Advisory Confidence: {Math.round(riskAssessment.aiConfidence * 100)}%
               </span>
             </div>
 
-            <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
-              <strong>Calibration Notice:</strong> A score of {riskAssessment.overallScore}/100 is a deterministic weighted red-flag score (<em>R = 0.20D + 0.25W + 0.25P + 0.20T + 0.10H</em>), <strong>not</strong> a probability of fraud. AI classification &quot;{riskAssessment.recommendedCategory}&quot; is advisory only.
+            <div className="rounded border border-[var(--status-high-border)] bg-[var(--status-high-bg)] p-3 text-xs text-[var(--status-high-text)]">
+              <strong>Calibration Notice:</strong> Score {riskAssessment.overallScore}/100 is a deterministic weighted red-flag index (<em>R = 0.20D + 0.25W + 0.25P + 0.20T + 0.10H</em>), <strong>not</strong> a probability of fraud. Classification &quot;{riskAssessment.recommendedCategory}&quot; requires officer confirmation.
             </div>
 
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
               {riskAssessment.aiExplanation}
             </p>
 
-            {/* 5 Component Bars */}
             <div className="space-y-3 pt-1">
               {[
                 { label: 'D · Domain & Infrastructure (20%)', val: riskAssessment.componentScores.D },
@@ -416,12 +416,12 @@ export default function InvestigationDetail({
               ].map((c) => (
                 <div key={c.label}>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-[var(--text-secondary)]">{c.label}</span>
+                    <span className="text-[var(--text-secondary)] font-medium">{c.label}</span>
                     <span className="font-mono font-bold">{c.val}/100</span>
                   </div>
-                  <div className="h-2 rounded-full bg-[var(--bg-inset)] overflow-hidden">
+                  <div className="h-2.5 rounded bg-[var(--bg-inset)] border border-[var(--border-subtle)] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-cyan-500 via-amber-500 to-red-500"
+                      className="h-full bg-[var(--police-navy)]"
                       style={{ width: `${Math.min(100, c.val)}%` }}
                     />
                   </div>
@@ -430,9 +430,9 @@ export default function InvestigationDetail({
             </div>
 
             {riskAssessment.missingDataFields.length > 0 && (
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 text-xs">
-                <div className="font-semibold text-[var(--text-secondary)]">
-                  Missing / Unavailable Data (Isolated from positive scoring):
+              <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs">
+                <div className="font-semibold text-[var(--text-primary)]">
+                  Missing / Unavailable Fields (Isolated from positive scoring):
                 </div>
                 <ul className="mt-1 list-disc list-inside text-[var(--text-muted)]">
                   {riskAssessment.missingDataFields.map((m) => (
@@ -443,13 +443,15 @@ export default function InvestigationDetail({
             )}
           </div>
 
-          <div className="lg:col-span-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-            <h3 className="text-base font-bold">Source Narrative &amp; Extracted Span</h3>
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 text-sm leading-relaxed">
+          <div className="lg:col-span-5 official-panel p-5 space-y-4">
+            <h3 className="text-sm font-bold uppercase tracking-wider border-b border-[var(--border-subtle)] pb-2.5">
+              Complaint Narrative &amp; Extracted Span
+            </h3>
+            <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 text-sm leading-relaxed">
               {hasValidSpan ? (
                 <>
                   <span>{nar.slice(0, sIdx)}</span>
-                  <mark className="rounded bg-cyan-500/25 px-1 text-cyan-200 font-mono text-xs">
+                  <mark className="rounded bg-[#FEF08A] px-1 text-[#0F172A] font-mono text-xs font-semibold">
                     {nar.slice(sIdx, eIdx)}
                   </mark>
                   <span>{nar.slice(eIdx)}</span>
@@ -459,11 +461,11 @@ export default function InvestigationDetail({
               )}
             </div>
             <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div className="rounded-lg bg-[var(--bg-inset)] p-2.5 border border-[var(--border-subtle)]">
-                <div className="text-[var(--text-muted)]">Normalized Value</div>
-                <div className="truncate font-semibold text-[var(--accent-cyan)]">{indicator.normalizedValue}</div>
+              <div className="rounded bg-[var(--bg-elevated)] p-2.5 border border-[var(--border-subtle)]">
+                <div className="text-[var(--text-muted)]">Normalized Indicator</div>
+                <div className="truncate font-semibold text-[var(--police-navy)]">{indicator.normalizedValue}</div>
               </div>
-              <div className="rounded-lg bg-[var(--bg-inset)] p-2.5 border border-[var(--border-subtle)]">
+              <div className="rounded bg-[var(--bg-elevated)] p-2.5 border border-[var(--border-subtle)]">
                 <div className="text-[var(--text-muted)]">Source Offsets</div>
                 <div className="font-semibold">
                   [{indicator.startOffset}:{indicator.endOffset}] · {indicator.extractionMethod}
@@ -472,11 +474,11 @@ export default function InvestigationDetail({
             </div>
 
             {indicator.lookalikes.length > 0 && (
-              <div className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs space-y-1">
-                <div className="font-bold text-red-300">Look-alike / Homoglyph Lead Detected</div>
+              <div className="rounded border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-xs space-y-1">
+                <div className="font-bold text-[var(--status-critical-text)]">Look-alike / Homoglyph Lead Detected</div>
                 {indicator.lookalikes.map((l, idx) => (
-                  <div key={idx} className="font-mono text-red-200">
-                    Targets {l.targetBrand} ({l.legitimateDomain}) · {l.technique} · edit distance = {l.editDistance}
+                  <div key={idx} className="font-mono text-[var(--status-critical-text)]">
+                    Targets {l.targetBrand} ({l.legitimateDomain}) · {l.technique} · d={l.editDistance}
                   </div>
                 ))}
               </div>
@@ -488,10 +490,10 @@ export default function InvestigationDetail({
               </h4>
               <div className="space-y-2 max-h-64 overflow-auto pr-1">
                 {activeFlags.map((rf) => (
-                  <div key={rf.id} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5 text-xs">
+                  <div key={rf.id} className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5 text-xs">
                     <div className="flex justify-between gap-2 font-semibold">
                       <span>[{rf.category}] {rf.label}</span>
-                      <span className="font-mono text-amber-400">+{rf.weight}</span>
+                      <span className="font-mono text-[var(--status-high-text)]">+{rf.weight}</span>
                     </div>
                     <p className="mt-1 text-[var(--text-secondary)]">{rf.reason}</p>
                     <div className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">Ref: {rf.evidenceRef}</div>
@@ -506,8 +508,10 @@ export default function InvestigationDetail({
       {/* TAB 2: DOMAIN & WEBSITE */}
       {tab === 'domain' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-            <h3 className="text-base font-bold">Domain &amp; Infrastructure Enrichment</h3>
+          <section className="official-panel p-5 space-y-3">
+            <h3 className="text-sm font-bold uppercase tracking-wider border-b border-[var(--border-subtle)] pb-2.5">
+              Domain &amp; Infrastructure Enrichment
+            </h3>
             <dl className="divide-y divide-[var(--border-subtle)] text-xs">
               {[
                 ['Domain', domainIntel.domain],
@@ -522,21 +526,21 @@ export default function InvestigationDetail({
                 ['Freshness / Source', `${domainIntel.freshness} · ${domainIntel.source}`],
               ].map(([k, v]) => (
                 <div key={k} className="py-2 flex justify-between gap-4">
-                  <dt className="text-[var(--text-muted)] shrink-0">{k}</dt>
+                  <dt className="text-[var(--text-muted)] shrink-0 font-medium">{k}</dt>
                   <dd className="font-mono text-right break-all">{v}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold">Isolated Website Inspection</h3>
+          <section className="official-panel p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+              <h3 className="text-sm font-bold uppercase tracking-wider">Isolated Website Inspection</h3>
               <span
                 className={`text-xs font-mono px-2 py-0.5 rounded border ${
                   websiteAnalysis.ssrfValidated
-                    ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                    : 'border-red-500/40 bg-red-500/10 text-red-300'
+                    ? 'border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-text)]'
+                    : 'border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-text)]'
                 }`}
               >
                 {websiteAnalysis.ssrfValidated ? 'SSRF GUARD PASSED' : 'SSRF BLOCKED'}
@@ -553,13 +557,13 @@ export default function InvestigationDetail({
                 ['Screenshot SHA-256', websiteAnalysis.screenshotHash],
               ].map(([k, v]) => (
                 <div key={k} className="py-2 flex justify-between gap-4">
-                  <dt className="text-[var(--text-muted)] shrink-0">{k}</dt>
+                  <dt className="text-[var(--text-muted)] shrink-0 font-medium">{k}</dt>
                   <dd className="font-mono text-right break-all">{v}</dd>
                 </div>
               ))}
             </dl>
 
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 space-y-1.5">
+            <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 space-y-1.5">
               <div className="text-[11px] font-mono uppercase text-[var(--text-muted)]">
                 Sanitized Visible Text Snapshot (Untrusted Data Quarantined)
               </div>
@@ -574,30 +578,30 @@ export default function InvestigationDetail({
       {/* TAB 3: PAYMENTS & THREAT INTEL */}
       {tab === 'payments' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold flex items-center gap-2">
-                <CreditCard className="w-4 h-4 text-[var(--accent-cyan)]" /> Payment Intelligence (Passive)
+          <section className="official-panel p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+              <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-[var(--police-navy)]" /> Payment Intelligence (Passive)
               </h3>
-              <span className="font-mono text-sm font-bold text-amber-300">
+              <span className="font-mono text-sm font-bold text-[var(--status-high-text)]">
                 P = {paymentIntel.paymentScore}/100
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 text-xs">
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5">
+              <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5">
                 <div className="text-[var(--text-muted)]">Advertised Modes</div>
                 <div className="font-semibold mt-0.5">{paymentIntel.paymentModes.join(', ') || 'None'}</div>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5">
+              <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5">
                 <div className="text-[var(--text-muted)]">UPI Identifiers</div>
                 <div className="font-mono mt-0.5">{paymentIntel.upiIds.join(', ') || 'None'}</div>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5">
+              <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5">
                 <div className="text-[var(--text-muted)]">Gateway / Domain</div>
                 <div className="font-semibold mt-0.5">{paymentIntel.paymentGateway ?? 'Not Identified'}</div>
               </div>
-              <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5">
+              <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5">
                 <div className="text-[var(--text-muted)]">Anonymous / Illegal Gateway</div>
                 <div className="font-semibold mt-0.5">
                   {paymentIntel.anonymousPaymentIndicator ? 'Yes' : 'No'} · {paymentIntel.illegalGatewayIndicator}
@@ -611,10 +615,10 @@ export default function InvestigationDetail({
               {paymentIntel.redFlags.map((rf) => (
                 <div
                   key={rf.id}
-                  className={`rounded-lg border p-2.5 text-xs flex justify-between items-start gap-2 ${
+                  className={`rounded border p-2.5 text-xs flex justify-between items-start gap-2 ${
                     rf.applies
-                      ? 'border-amber-500/40 bg-amber-500/10'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-inset)] opacity-60'
+                      ? 'border-[var(--status-high-border)] bg-[var(--status-high-bg)]'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] opacity-65'
                   }`}
                 >
                   <div>
@@ -629,23 +633,25 @@ export default function InvestigationDetail({
             </div>
           </section>
 
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-            <h3 className="text-base font-bold">Authorised Threat Intelligence Feeds</h3>
+          <section className="official-panel p-5 space-y-4">
+            <h3 className="text-sm font-bold uppercase tracking-wider border-b border-[var(--border-subtle)] pb-2.5">
+              Authorised Threat Intelligence Feeds
+            </h3>
             <p className="text-xs text-[var(--text-secondary)]">
               Matches against internal NCRP blacklists and authorised feeds. Note: &quot;Not Found&quot; is never interpreted as &quot;Safe&quot;.
             </p>
             <div className="space-y-3">
               {threatMatches.map((tm, i) => (
-                <div key={i} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-4 space-y-1.5 text-xs">
+                <div key={i} className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4 space-y-1.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold">{tm.source}</span>
                     <span
-                      className={`px-2 py-0.5 rounded font-mono font-semibold ${
+                      className={`px-2 py-0.5 rounded border font-mono font-semibold ${
                         tm.matchStatus === 'Confirmed Blacklisted'
-                          ? 'bg-red-500/20 text-red-300'
+                          ? 'bg-[var(--status-critical-bg)] border-[var(--status-critical-border)] text-[var(--status-critical-text)]'
                           : tm.matchStatus === 'Reported' || tm.matchStatus === 'Suspected'
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-slate-700 text-slate-300'
+                          ? 'bg-[var(--status-high-bg)] border-[var(--status-high-border)] text-[var(--status-high-text)]'
+                          : 'bg-[var(--bg-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                       }`}
                     >
                       {tm.matchStatus}
@@ -673,8 +679,10 @@ export default function InvestigationDetail({
       {/* TAB 5: EVIDENCE & AGENTS */}
       {tab === 'evidence' && (
         <div className="space-y-5">
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-            <h3 className="text-base font-bold">Immutable Evidence Register (SHA-256 Verified)</h3>
+          <section className="official-panel p-5 space-y-3">
+            <h3 className="text-sm font-bold uppercase tracking-wider">
+              Immutable Evidence Register (SHA-256 Verified)
+            </h3>
             <div className="table-wrapper">
               <table className="w-full text-xs">
                 <thead>
@@ -690,13 +698,13 @@ export default function InvestigationDetail({
                 <tbody className="divide-y divide-[var(--border-subtle)]">
                   {evidenceFiles.map((ev) => (
                     <tr key={ev.evidenceId}>
-                      <td className="py-2.5 pr-3 font-mono text-[var(--accent-cyan)]">{ev.evidenceId}</td>
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-[var(--police-navy)]">{ev.evidenceId}</td>
                       <td className="py-2.5 pr-3">{ev.evidenceType}</td>
                       <td className="py-2.5 pr-3 font-mono">{ev.filename}</td>
                       <td className="py-2.5 pr-3 font-mono text-[11px]">{ev.sha256.slice(0, 24)}…</td>
                       <td className="py-2.5 pr-3 font-mono">{ev.captureTime.slice(0, 19)}</td>
                       <td className="py-2.5">
-                        <span className="inline-flex items-center gap-1 text-emerald-300 font-semibold">
+                        <span className="inline-flex items-center gap-1 text-[var(--status-ok-text)] font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5" /> {ev.verifiedStatus}
                         </span>
                       </td>
@@ -707,8 +715,10 @@ export default function InvestigationDetail({
             </div>
           </section>
 
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-            <h3 className="text-base font-bold">8-Agent Orchestrator Execution Trace</h3>
+          <section className="official-panel p-5 space-y-3">
+            <h3 className="text-sm font-bold uppercase tracking-wider">
+              8-Agent Orchestrator Execution Trace
+            </h3>
             <div className="table-wrapper">
               <table className="w-full text-xs">
                 <thead>
@@ -724,7 +734,7 @@ export default function InvestigationDetail({
                 <tbody className="divide-y divide-[var(--border-subtle)]">
                   {agentExecutions.map((ag) => (
                     <tr key={ag.jobId}>
-                      <td className="py-2.5 pr-3 font-mono text-[var(--accent-cyan)]">{ag.agentName}</td>
+                      <td className="py-2.5 pr-3 font-mono font-semibold text-[var(--police-navy)]">{ag.agentName}</td>
                       <td className="py-2.5 pr-3 font-mono">{ag.status}</td>
                       <td className="py-2.5 pr-3 font-mono text-[11px]">{ag.toolCalls.join(', ')}</td>
                       <td className="py-2.5 pr-3">{ag.schemaValidated ? 'Valid' : 'Failed'}</td>
@@ -739,16 +749,16 @@ export default function InvestigationDetail({
         </div>
       )}
 
-      {/* TAB 6: MANDATORY HUMAN REVIEW & SECTION 79(3)(b) NOTICE */}
+      {/* TAB 6: MANDATORY OFFICER REVIEW & SECTION 79(3)(b) NOTICE */}
       {tab === 'review' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           <form
             onSubmit={handleReviewSubmit}
-            className="lg:col-span-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4"
+            className="lg:col-span-6 official-panel p-5 space-y-4"
           >
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold flex items-center gap-2">
-                <Scale className="w-4 h-4 text-[var(--accent-cyan)]" /> Mandatory Officer Verification
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+              <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+                <Scale className="w-4 h-4 text-[var(--police-navy)]" /> Mandatory Officer Verification
               </h3>
               <span className="text-[11px] font-mono text-[var(--text-muted)]">
                 Role: {userRole}
@@ -756,8 +766,8 @@ export default function InvestigationDetail({
             </div>
 
             {userRole === 'ANALYST' && (
-              <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
-                <strong>RBAC Restriction:</strong> As an <code>ANALYST</code>, you can add remarks or mark &quot;Requires Further Examination&quot;, but final confirmation/rejection is blocked by backend RBAC.
+              <div className="rounded border border-[var(--status-high-border)] bg-[var(--status-high-bg)] p-3 text-xs text-[var(--status-high-text)]">
+                <strong>RBAC Restriction:</strong> As an <code>ANALYST</code>, you may add remarks or mark &quot;Requires Further Examination&quot;, while final confirmation/rejection requires an Officer or Admin.
               </div>
             )}
 
@@ -770,7 +780,7 @@ export default function InvestigationDetail({
                   id="review-decision"
                   value={decision}
                   onChange={(e) => setDecision(e.target.value as HumanDecision)}
-                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-sm"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
                 >
                   <option value="Pending">Pending</option>
                   <option value="Confirmed">Accept AI Classification (Confirmed)</option>
@@ -789,7 +799,7 @@ export default function InvestigationDetail({
                   id="review-category"
                   value={verifiedCategory}
                   onChange={(e) => setVerifiedCategory(e.target.value as WebsiteCategory)}
-                  className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-sm"
+                  className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
                 >
                   {CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -804,7 +814,7 @@ export default function InvestigationDetail({
               <div className="text-xs font-semibold text-[var(--text-secondary)] mb-1.5">
                 Confirm Individual Red Flags
               </div>
-              <div className="space-y-1.5 max-h-40 overflow-auto rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2.5">
+              <div className="space-y-1.5 max-h-40 overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2.5">
                 {activeFlags.map((rf) => {
                   const checked = confirmedFlags.includes(rf.id);
                   return (
@@ -827,7 +837,7 @@ export default function InvestigationDetail({
 
             <div>
               <label htmlFor="review-remarks" className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
-                Reviewer Remarks &amp; Supporting Observations
+                Reviewer Remarks &amp; Case Observations
               </label>
               <textarea
                 id="review-remarks"
@@ -835,24 +845,24 @@ export default function InvestigationDetail({
                 required
                 value={remarks}
                 onChange={(e) => setRemarks(e.target.value)}
-                className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-sm"
+                className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm"
               />
             </div>
 
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs py-2.5 px-4 cursor-pointer disabled:opacity-60"
+              className="w-full rounded bg-[var(--police-navy)] hover:bg-[var(--police-navy-hover)] text-white font-bold text-xs py-2.5 px-4 cursor-pointer disabled:opacity-60 border-b-2 border-[#C99A3B]"
             >
               {busy ? 'Recording Audit-Chained Decision…' : 'Record Officer Verification'}
             </button>
           </form>
 
           {/* Section 79(3)(b) Draft Notice Generator */}
-          <section className="lg:col-span-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="text-base font-bold flex items-center gap-2">
-                <FileText className="w-4 h-4 text-[var(--accent-cyan)]" /> Section 79(3)(b) Draft Notice
+          <section className="lg:col-span-6 official-panel p-5 space-y-4">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+              <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[var(--police-navy)]" /> Section 79(3)(b) Draft Notice
               </h3>
               <span className="text-[11px] font-mono text-[var(--text-muted)]">
                 Template: ITACT-79-3B-2026.2
@@ -860,19 +870,19 @@ export default function InvestigationDetail({
             </div>
 
             {!isVerifiedForNotice ? (
-              <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 space-y-2 text-xs text-amber-200">
+              <div className="rounded border border-[var(--status-high-border)] bg-[var(--status-high-bg)] p-4 space-y-2 text-xs text-[var(--status-high-text)]">
                 <div className="flex items-center gap-2 font-bold">
-                  <Lock className="w-4 h-4 text-amber-400" /> Mandatory Human-in-the-Loop Gate Active
+                  <Lock className="w-4 h-4" /> Mandatory Human-in-the-Loop Gate Active
                 </div>
                 <p>
                   Section 79(3)(b) takedown/blocking drafts cannot be generated until an authorised officer sets Human Verification to <strong>Confirmed</strong> or <strong>Modified</strong> (current status: <code>{review.decision}</code>).
                 </p>
               </div>
             ) : (
-              <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-200 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+              <div className="rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] p-3 text-xs text-[var(--status-ok-text)] flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
                 <span>
-                  Verified by {review.reviewerName} as <strong>{review.verifiedCategory}</strong>. Ready to draft legal notice (draft only; formal issuance remains outside automated AI execution).
+                  Verified by {review.reviewerName} as <strong>{review.verifiedCategory}</strong>. Ready to draft notice (draft only; formal issuance remains outside automated AI execution).
                 </span>
               </div>
             )}
@@ -882,7 +892,7 @@ export default function InvestigationDetail({
                 type="button"
                 disabled={busy || !isVerifiedForNotice || userRole === 'ANALYST'}
                 onClick={handleGenerateNotice}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-bold text-xs px-4 py-2 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded bg-[var(--police-navy)] hover:bg-[var(--police-navy-hover)] disabled:opacity-40 text-white font-bold text-xs px-4 py-2 cursor-pointer"
               >
                 <FileText className="w-3.5 h-3.5" /> Generate Sec 79(3)(b) Draft
               </button>
@@ -892,13 +902,13 @@ export default function InvestigationDetail({
                   <button
                     type="button"
                     onClick={downloadNoticePdf}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5" /> Download PDF
                   </button>
                   <a
                     href={`/api/investigations/${indicator.indicatorId}/notice?format=docx`}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
                   >
                     <Download className="w-3.5 h-3.5" /> Download DOCX
                   </a>
@@ -907,11 +917,11 @@ export default function InvestigationDetail({
             </div>
 
             {notices[0] ? (
-              <pre className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 text-[11px] font-mono overflow-auto max-h-72 whitespace-pre-wrap text-[var(--text-secondary)]">
+              <pre className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-[11px] font-mono overflow-auto max-h-72 whitespace-pre-wrap text-[var(--text-primary)]">
                 {notices[0].noticeText}
               </pre>
             ) : (
-              <div className="rounded-lg border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--text-muted)]">
+              <div className="rounded border border-dashed border-[var(--border-subtle)] p-6 text-center text-xs text-[var(--text-muted)]">
                 <AlertTriangle className="w-5 h-5 mx-auto mb-1.5 opacity-60" />
                 No Section 79(3)(b) notice drafted for this indicator yet.
               </div>

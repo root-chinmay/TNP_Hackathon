@@ -19,15 +19,15 @@ interface GraphNode {
 }
 
 const TYPE_COLORS: Record<EntityRelationshipRecord['sourceType'], string> = {
-  Complaint: '#3b82f6',
-  Domain: '#ef4444',
-  URL: '#f97316',
-  IP: '#22d3ee',
-  ASN: '#a855f7',
-  Nameserver: '#eab308',
-  Certificate: '#10b981',
-  Payment: '#ec4899',
-  Social: '#6366f1',
+  Complaint: '#1D4ED8',
+  Domain: '#B91C1C',
+  URL: '#C2410C',
+  IP: '#0F766E',
+  ASN: '#6D28D9',
+  Nameserver: '#B45309',
+  Certificate: '#15803D',
+  Payment: '#BE185D',
+  Social: '#4338CA',
 };
 
 const TYPE_LANES: Record<EntityRelationshipRecord['sourceType'], number> = {
@@ -89,7 +89,6 @@ export default function InfrastructureGraph({
       nodeMap.set(rel.targetId, tNode);
     }
 
-    // Group by vertical lanes for clean, deterministic layered architecture diagram
     const lanes: Omit<GraphNode, 'x' | 'y'>[][] = [[], [], [], [], []];
     for (const n of nodeMap.values()) {
       const laneIdx = TYPE_LANES[n.type] ?? 2;
@@ -122,10 +121,10 @@ export default function InfrastructureGraph({
   );
 
   return (
-    <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="official-panel p-5 space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
         <div>
-          <h3 className="text-base font-bold">Infrastructure Correlation Graph</h3>
+          <h3 className="text-sm font-bold uppercase tracking-wider">Infrastructure Correlation Graph</h3>
           <p className="text-xs text-[var(--text-secondary)]">
             Maps shared hosting IPs, ASNs, nameservers, SSL certificates, payment identifiers &amp; NCRP complaints ({nodes.length} entities, {edges.length} links)
           </p>
@@ -133,12 +132,12 @@ export default function InfrastructureGraph({
 
         <div className="flex flex-wrap items-center gap-2">
           {selectedIndicatorId && (
-            <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-0.5 text-xs">
+            <div className="inline-flex rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-0.5 text-xs">
               <button
                 type="button"
                 onClick={() => setScopeMode('selected')}
-                className={`px-2.5 py-1 rounded-md cursor-pointer ${
-                  scopeMode === 'selected' ? 'bg-cyan-500/20 text-[var(--accent-cyan)] font-semibold' : 'text-[var(--text-secondary)]'
+                className={`px-2.5 py-1 rounded cursor-pointer ${
+                  scopeMode === 'selected' ? 'bg-[var(--police-navy)] text-white font-semibold' : 'text-[var(--text-secondary)]'
                 }`}
               >
                 Selected Case
@@ -146,8 +145,8 @@ export default function InfrastructureGraph({
               <button
                 type="button"
                 onClick={() => setScopeMode('all')}
-                className={`px-2.5 py-1 rounded-md cursor-pointer ${
-                  scopeMode === 'all' ? 'bg-cyan-500/20 text-[var(--accent-cyan)] font-semibold' : 'text-[var(--text-secondary)]'
+                className={`px-2.5 py-1 rounded cursor-pointer ${
+                  scopeMode === 'all' ? 'bg-[var(--police-navy)] text-white font-semibold' : 'text-[var(--text-secondary)]'
                 }`}
               >
                 All Scoped Cases
@@ -159,7 +158,7 @@ export default function InfrastructureGraph({
             type="button"
             aria-label="Zoom out"
             onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.15).toFixed(2))))}
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] cursor-pointer"
+            className="p-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] cursor-pointer"
           >
             <ZoomOut className="w-4 h-4" />
           </button>
@@ -170,7 +169,7 @@ export default function InfrastructureGraph({
               setZoom(1);
               setActiveNodeId(null);
             }}
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] cursor-pointer"
+            className="p-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
           </button>
@@ -178,28 +177,27 @@ export default function InfrastructureGraph({
             type="button"
             aria-label="Zoom in"
             onClick={() => setZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))}
-            className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] cursor-pointer"
+            className="p-2 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] cursor-pointer"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200 flex items-center gap-2">
-        <Info className="w-4 h-4 shrink-0 text-amber-400" aria-hidden="true" />
+      <div className="rounded border border-[var(--status-high-border)] bg-[var(--status-high-bg)] px-3 py-2 text-xs text-[var(--status-high-text)] flex items-center gap-2">
+        <Info className="w-4 h-4 shrink-0" aria-hidden="true" />
         <span>
           Technical co-occurrence (shared IP, ASN, nameserver, or SSL certificate) is an investigative lead — not standalone proof of common ownership or malicious control.
         </span>
       </div>
 
-      <div className="overflow-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-2">
+      <div className="overflow-auto rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-2">
         <svg
           viewBox="0 0 1040 520"
           style={{ width: `${Math.round(100 * zoom)}%`, minWidth: '760px', height: '420px' }}
           role="img"
           aria-label="Infrastructure entity relationship graph"
         >
-          {/* Lane labels */}
           {[
             { x: 100, text: 'NCRP COMPLAINTS' },
             { x: 300, text: 'DOMAINS & URLS' },
@@ -212,7 +210,8 @@ export default function InfrastructureGraph({
               x={l.x}
               y={20}
               textAnchor="middle"
-              fill="#64748b"
+              fill="currentColor"
+              opacity={0.65}
               fontSize="10"
               fontFamily="monospace"
               fontWeight="700"
@@ -221,7 +220,6 @@ export default function InfrastructureGraph({
             </text>
           ))}
 
-          {/* Edges */}
           {edges.map((edge) => {
             const s = nodeLookup.get(edge.sourceId);
             const t = nodeLookup.get(edge.targetId);
@@ -233,7 +231,7 @@ export default function InfrastructureGraph({
                 <path
                   d={`M ${s.x} ${s.y} C ${(s.x + t.x) / 2} ${s.y}, ${(s.x + t.x) / 2} ${t.y}, ${t.x} ${t.y}`}
                   fill="none"
-                  stroke={activeNodeId && highlighted ? '#22d3ee' : '#475569'}
+                  stroke={activeNodeId && highlighted ? '#132B51' : '#94A3B8'}
                   strokeWidth={highlighted && activeNodeId ? 2.2 : 1.3}
                 />
                 {activeNodeId && highlighted && (
@@ -241,7 +239,7 @@ export default function InfrastructureGraph({
                     x={(s.x + t.x) / 2}
                     y={(s.y + t.y) / 2 - 4}
                     textAnchor="middle"
-                    fill="#94a3b8"
+                    fill="currentColor"
                     fontSize="9"
                     fontFamily="monospace"
                   >
@@ -252,9 +250,8 @@ export default function InfrastructureGraph({
             );
           })}
 
-          {/* Nodes */}
           {nodes.map((node) => {
-            const color = TYPE_COLORS[node.type] ?? '#94a3b8';
+            const color = TYPE_COLORS[node.type] ?? '#475569';
             const isSelected = activeNodeId === node.id;
             const isSharedCluster = node.degree >= 2 && node.type !== 'Complaint' && node.type !== 'Domain';
             const radius = isSelected ? 15 : isSharedCluster ? 13 : 10;
@@ -266,21 +263,22 @@ export default function InfrastructureGraph({
                 style={{ cursor: 'pointer' }}
               >
                 {isSharedCluster && (
-                  <circle r={radius + 5} fill="none" stroke="#f59e0b" strokeDasharray="3 2" strokeWidth={1.3} />
+                  <circle r={radius + 5} fill="none" stroke="#B48327" strokeDasharray="3 2" strokeWidth={1.6} />
                 )}
                 <circle
                   r={radius}
                   fill={color}
                   fillOpacity={0.22}
                   stroke={color}
-                  strokeWidth={isSelected ? 2.5 : 1.6}
+                  strokeWidth={isSelected ? 2.5 : 1.8}
                 />
                 <text
-                  y={radius + 13}
+                  y={radius + 14}
                   textAnchor="middle"
-                  fill="#e2e8f0"
+                  fill="currentColor"
                   fontSize="10"
                   fontFamily="monospace"
+                  fontWeight="600"
                 >
                   {node.label.length > 26 ? `${node.label.slice(0, 24)}…` : node.label}
                 </text>
@@ -290,7 +288,6 @@ export default function InfrastructureGraph({
         </svg>
       </div>
 
-      {/* Legend + Active Node Inspector */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
         <div className="flex flex-wrap gap-3">
           {Object.entries(TYPE_COLORS).map(([type, color]) => (
@@ -299,16 +296,16 @@ export default function InfrastructureGraph({
               {type}
             </span>
           ))}
-          <span className="inline-flex items-center gap-1.5 text-amber-400">
-            <span className="w-2.5 h-2.5 rounded-full border border-dashed border-amber-400" />
+          <span className="inline-flex items-center gap-1.5 text-[var(--status-high-text)] font-medium">
+            <span className="w-2.5 h-2.5 rounded-full border border-dashed border-[#B48327]" />
             Shared Infrastructure Hub (degree ≥ 2)
           </span>
         </div>
       </div>
 
       {activeNode && (
-        <div className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 text-xs">
-          <div className="font-bold text-[var(--accent-cyan)]">
+        <div className="rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 text-xs">
+          <div className="font-bold text-[var(--police-navy)]">
             {activeNode.type}: <span className="font-mono">{activeNode.label}</span> ({connectedEdges.length} linked edges)
           </div>
           <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5">

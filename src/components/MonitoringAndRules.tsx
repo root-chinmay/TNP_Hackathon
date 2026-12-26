@@ -49,10 +49,10 @@ export function MonitoringPanel({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 flex flex-wrap items-center justify-between gap-3">
+      <div className="official-panel p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[var(--accent-cyan)]" /> Agent 8 — Periodic Monitoring &amp; Change Detection
+          <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+            <Activity className="w-4 h-4 text-[var(--police-navy)]" /> Agent 8 — Periodic Monitoring &amp; Change Detection
           </h3>
           <p className="text-xs text-[var(--text-secondary)]">
             Periodically compares current DNS, IP, SSL, HTTP status, and payment identifiers against preserved historical snapshots.
@@ -63,7 +63,7 @@ export function MonitoringPanel({
             type="button"
             disabled={busy}
             onClick={runSweep}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-4 py-2 cursor-pointer disabled:opacity-60"
+            className="inline-flex items-center gap-1.5 rounded bg-[var(--police-navy)] hover:bg-[var(--police-navy-hover)] text-white font-bold text-xs px-4 py-2 cursor-pointer disabled:opacity-60 border-b-2 border-[#C99A3B]"
           >
             <RefreshCw className="w-3.5 h-3.5" /> {busy ? 'Sweeping…' : 'Run Monitoring Sweep Now'}
           </button>
@@ -71,34 +71,34 @@ export function MonitoringPanel({
       </div>
 
       {msg && (
-        <div role="status" className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-300">
+        <div role="status" className="rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-4 py-2.5 text-xs text-[var(--status-ok-text)]">
           {msg}
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {monitors.map((m) => (
-          <div key={m.monitorId} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-            <div className="flex items-center justify-between">
+          <div key={m.monitorId} className="official-panel p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
               <div>
-                <div className="font-mono font-bold text-sm text-[var(--accent-cyan)]">{m.domain}</div>
+                <div className="font-mono font-bold text-sm text-[var(--police-navy)]">{m.domain}</div>
                 <div className="text-[11px] text-[var(--text-muted)] font-mono">
                   {m.monitorId} · Interval: {m.intervalHours}h · Last Checked: {m.lastChecked.slice(0, 19)}
                 </div>
               </div>
-              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-text)] font-semibold">
                 ACTIVE
               </span>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
-              <div className="rounded-lg bg-[var(--bg-inset)] p-2.5 border border-[var(--border-subtle)]">
+              <div className="rounded bg-[var(--bg-elevated)] p-2.5 border border-[var(--border-subtle)]">
                 <div className="text-[var(--text-muted)]">Previous Snapshot</div>
                 <div>IP: {m.previousSnapshot.ip}</div>
                 <div>HTTP: {m.previousSnapshot.httpStatus ?? 'N/A'}</div>
                 <div>Pay: {m.previousSnapshot.paymentIdentifiers.join(', ') || 'None'}</div>
               </div>
-              <div className="rounded-lg bg-[var(--bg-inset)] p-2.5 border border-[var(--border-subtle)]">
+              <div className="rounded bg-[var(--bg-elevated)] p-2.5 border border-[var(--border-subtle)]">
                 <div className="text-[var(--text-muted)]">Current Snapshot</div>
                 <div>IP: {m.currentSnapshot.ip}</div>
                 <div>HTTP: {m.currentSnapshot.httpStatus ?? 'N/A'}</div>
@@ -108,7 +108,7 @@ export function MonitoringPanel({
 
             <div className="space-y-2">
               <div className="text-xs font-bold flex items-center gap-1.5">
-                <Bell className="w-3.5 h-3.5 text-amber-400" /> Material Change Alerts ({m.alerts.length})
+                <Bell className="w-3.5 h-3.5 text-[var(--status-high-text)]" /> Material Change Alerts ({m.alerts.length})
               </div>
               {m.alerts.length === 0 ? (
                 <div className="text-xs text-[var(--text-muted)]">No material drift detected.</div>
@@ -116,14 +116,14 @@ export function MonitoringPanel({
                 m.alerts.map((al) => (
                   <div
                     key={al.alertId}
-                    className={`rounded-lg border p-2.5 text-xs flex items-start justify-between gap-2 ${
+                    className={`rounded border p-2.5 text-xs flex items-start justify-between gap-2 ${
                       al.acknowledged
-                        ? 'border-[var(--border-subtle)] bg-[var(--bg-inset)] opacity-60'
-                        : 'border-amber-500/40 bg-amber-500/10'
+                        ? 'border-[var(--border-subtle)] bg-[var(--bg-elevated)] opacity-60'
+                        : 'border-[var(--status-high-border)] bg-[var(--status-high-bg)]'
                     }`}
                   >
                     <div>
-                      <div className="font-bold text-amber-300">{al.changeType}</div>
+                      <div className="font-bold text-[var(--status-high-text)]">{al.changeType}</div>
                       <div className="text-[var(--text-secondary)]">{al.summary}</div>
                       <div className="font-mono text-[10px] text-[var(--text-muted)] mt-0.5">
                         {al.previousValue} → {al.currentValue}
@@ -133,7 +133,7 @@ export function MonitoringPanel({
                       <button
                         type="button"
                         onClick={() => ackAlert(al.alertId)}
-                        className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] cursor-pointer shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-1 rounded bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[11px] cursor-pointer shrink-0 font-semibold"
                       >
                         <Check className="w-3 h-3" /> Ack
                       </button>
@@ -205,18 +205,18 @@ export function RulesConfigPanel({
 
   return (
     <form onSubmit={saveRules} className="space-y-5">
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="official-panel p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <div>
-            <h3 className="text-base font-bold flex items-center gap-2">
-              <Sliders className="w-4 h-4 text-[var(--accent-cyan)]" /> Configurable Deterministic Risk Engine ({config.version})
+            <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+              <Sliders className="w-4 h-4 text-[var(--police-navy)]" /> Configurable Deterministic Risk Engine ({config.version})
             </h3>
             <p className="text-xs text-[var(--text-secondary)]">
               Versioned scoring criteria, red-flag weights, and authorised blacklist sources (Key Condition §D).
             </p>
           </div>
           {!isAdmin && (
-            <span className="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border border-amber-500/40 bg-amber-500/10 text-amber-300">
+            <span className="inline-flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded border border-[var(--status-high-border)] bg-[var(--status-high-bg)] text-[var(--status-high-text)]">
               <Lock className="w-3.5 h-3.5" /> Read-Only (Requires ADMIN Role)
             </span>
           )}
@@ -224,7 +224,7 @@ export function RulesConfigPanel({
 
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
           {(['D', 'W', 'P', 'T', 'H'] as const).map((k) => (
-            <div key={k} className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3">
+            <div key={k} className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
               <label htmlFor={`weight-${k}`} className="block text-[11px] font-mono text-[var(--text-muted)]">
                 Weight {k}
               </label>
@@ -242,7 +242,7 @@ export function RulesConfigPanel({
             </div>
           ))}
         </div>
-        <div className={`text-xs font-mono ${Math.abs(sum - 1) <= 0.02 ? 'text-emerald-300' : 'text-red-300'}`}>
+        <div className={`text-xs font-mono font-semibold ${Math.abs(sum - 1) <= 0.02 ? 'text-[var(--status-ok-text)]' : 'text-[var(--status-critical-text)]'}`}>
           Weight Sum: {sum.toFixed(2)} (must equal 1.00)
         </div>
 
@@ -257,7 +257,7 @@ export function RulesConfigPanel({
               placeholder="e.g. fake-upi-kyc.top"
               value={newBlacklist}
               onChange={(e) => setNewBlacklist(e.target.value)}
-              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-xs font-mono"
+              className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-mono"
             />
           </div>
           <div>
@@ -270,7 +270,7 @@ export function RulesConfigPanel({
               placeholder="e.g. Fake AI Voice Deepfake Extortion"
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
-              className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-xs"
+              className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
             />
           </div>
         </div>
@@ -314,7 +314,7 @@ export function RulesConfigPanel({
                         copy[idx] = { ...r, weight: Number(e.target.value) };
                         setRules(copy);
                       }}
-                      className="w-16 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-2 py-1 font-mono"
+                      className="w-16 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono"
                     />
                   </td>
                 </tr>
@@ -324,12 +324,12 @@ export function RulesConfigPanel({
         </div>
 
         {msg && (
-          <div role="status" className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs text-emerald-300">
+          <div role="status" className="rounded border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] p-3 text-xs text-[var(--status-ok-text)]">
             {msg}
           </div>
         )}
         {err && (
-          <div role="alert" className="rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-xs text-red-300">
+          <div role="alert" className="rounded border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] p-3 text-xs text-[var(--status-critical-text)]">
             {err}
           </div>
         )}
@@ -338,20 +338,20 @@ export function RulesConfigPanel({
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-4 py-2.5 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded bg-[var(--police-navy)] hover:bg-[var(--police-navy-hover)] text-white font-bold text-xs px-4 py-2.5 cursor-pointer border-b-2 border-[#C99A3B]"
           >
             <Plus className="w-3.5 h-3.5" /> {busy ? 'Recalculating…' : 'Save Rules & Recalculate Scores'}
           </button>
         )}
       </div>
 
-      <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-2">
+      <div className="official-panel p-5 space-y-2">
         <div className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
           Internal Blacklist Registry ({blacklistedDomains.length} domains)
         </div>
         <div className="flex flex-wrap gap-2">
           {blacklistedDomains.map((d) => (
-            <span key={d} className="text-xs font-mono px-2.5 py-1 rounded-md border border-red-500/30 bg-red-500/10 text-red-300">
+            <span key={d} className="text-xs font-mono px-2.5 py-1 rounded border border-[var(--status-critical-border)] bg-[var(--status-critical-bg)] text-[var(--status-critical-text)]">
               {d}
             </span>
           ))}

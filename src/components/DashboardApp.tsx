@@ -11,7 +11,6 @@ import {
   Network,
   PlusCircle,
   Search,
-  Shield,
   ShieldAlert,
   Sliders,
   Sun,
@@ -19,9 +18,11 @@ import {
   ChevronRight,
   CheckCircle2,
   Clock,
+  Lock,
 } from 'lucide-react';
 import type { InvestigationBundle, MonitoringRecord, RiskConfig } from '@/lib/types';
 import LoginGate, { type AuthUser } from './LoginGate';
+import PoliceEmblem from './PoliceEmblem';
 import InfrastructureGraph from './InfrastructureGraph';
 import IngestModal from './IngestModal';
 import InvestigationDetail from './InvestigationDetail';
@@ -35,7 +36,7 @@ export default function DashboardApp() {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [csrfToken, setCsrfToken] = useState<string>('');
   const [view, setView] = useState<ViewKey>('overview');
-  const [theme, setTheme] = useState<'night' | 'daylight'>('night');
+  const [theme, setTheme] = useState<'daylight' | 'night'>('daylight');
 
   const [investigations, setInvestigations] = useState<InvestigationBundle[]>([]);
   const [hiddenByScope, setHiddenByScope] = useState(0);
@@ -84,10 +85,10 @@ export default function DashboardApp() {
   }, [loadWorkspace]);
 
   function toggleTheme() {
-    const next = theme === 'night' ? 'daylight' : 'night';
+    const next = theme === 'daylight' ? 'night' : 'daylight';
     setTheme(next);
-    if (next === 'daylight') {
-      document.documentElement.setAttribute('data-theme', 'daylight');
+    if (next === 'night') {
+      document.documentElement.setAttribute('data-theme', 'night');
     } else {
       document.documentElement.removeAttribute('data-theme');
     }
@@ -143,7 +144,7 @@ export default function DashboardApp() {
   if (!authChecked) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm font-mono text-[var(--text-secondary)]">
-        Verifying cryptographic session…
+        Verifying officer credentials &amp; cryptographic session…
       </div>
     );
   }
@@ -161,31 +162,40 @@ export default function DashboardApp() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col cyber-grid-bg">
-      {/* Top Security & Operations Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
+    <div className="min-h-screen flex flex-col bg-[var(--bg-canvas)]">
+      {/* Official Classification Strip */}
+      <div className="bg-[var(--bg-masthead-strip)] text-[var(--text-muted-masthead)] text-[11px] font-mono tracking-wider py-1 px-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#C99A3B]/35">
+        <span>CYBER CRIME WING · NCRP DIGITAL INTELLIGENCE &amp; PATROLLING COMMAND</span>
+        <span className="inline-flex items-center gap-1.5 text-[#E5C16C]">
+          <Lock className="w-3 h-3" aria-hidden="true" />
+          SESSION INTEGRITY VERIFIED · BADGE {user.badgeNumber}
+        </span>
+      </div>
+
+      {/* Official Police Masthead & Primary Navigation */}
+      <header className="sticky top-0 z-30 bg-[var(--bg-masthead)] text-[var(--text-on-masthead)] border-b-2 border-[#C99A3B] shadow-md">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/40 flex items-center justify-center text-[var(--accent-cyan)]">
-              <Shield className="w-5 h-5" aria-hidden="true" />
-            </div>
+            <PoliceEmblem className="w-10 h-10 shrink-0" />
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-bold tracking-tight text-base">NCRP Sentinel</span>
-                <span className="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300">
-                  ZERO-TRUST ACTIVE
+                <span className="font-bold tracking-tight text-base sm:text-lg">
+                  NCRP Sentinel Command Portal
+                </span>
+                <span className="hidden sm:inline-block text-[10px] font-mono px-2 py-0.5 rounded border border-[#C99A3B]/50 bg-[#C99A3B]/15 text-[#E5C16C]">
+                  {user.role}
                 </span>
               </div>
-              <p className="text-[11px] text-[var(--text-muted)] font-mono">
-                Cyber Patrolling &amp; Digital Intelligence · {user.displayName} [{user.role}]
+              <p className="text-[11px] text-[var(--text-muted-masthead)] font-mono">
+                Officer on Duty: {user.displayName} ({user.badgeNumber})
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {hiddenByScope > 0 && (
-              <span className="text-[11px] font-mono px-2.5 py-1 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-300">
-                Case Scope Active ({hiddenByScope} unassigned hidden)
+              <span className="text-[11px] font-mono px-2.5 py-1 rounded border border-[#C99A3B]/60 bg-[#C99A3B]/15 text-[#E5C16C]">
+                Case Scope Enforced ({hiddenByScope} restricted)
               </span>
             )}
 
@@ -193,65 +203,72 @@ export default function DashboardApp() {
               <button
                 type="button"
                 onClick={() => setIngestOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs px-3.5 py-2 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded bg-[#C99A3B] hover:bg-[#d8aa4a] text-[#081529] font-bold text-xs px-3.5 py-2 cursor-pointer shadow-sm"
               >
-                <PlusCircle className="w-4 h-4" /> Ingest NCRP Case
+                <PlusCircle className="w-4 h-4" /> Register / Ingest NCRP Case
               </button>
             )}
 
             <button
               type="button"
               onClick={toggleTheme}
+              title={theme === 'daylight' ? 'Switch to Night Duty Mode' : 'Switch to Formal Daylight Mode'}
               aria-label="Toggle color theme"
-              className="p-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded border border-white/20 bg-white/10 hover:bg-white/15 text-xs font-medium cursor-pointer"
             >
-              {theme === 'night' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'daylight' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
+              <span className="hidden md:inline">{theme === 'daylight' ? 'Night Duty' : 'Daylight'}</span>
             </button>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-red-500/50 px-3 py-2 text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded border border-white/20 bg-white/10 hover:bg-red-900/60 px-3 py-2 text-xs font-semibold cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" /> Sign Out
             </button>
           </div>
         </div>
 
-        {/* Sub-Navigation Tabs */}
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 pb-2.5 flex flex-wrap gap-1.5">
-          {(
-            [
-              ['overview', 'Command Overview', LayoutDashboard],
-              ['detail', 'Investigation Profile', Search],
-              ['graph', 'Infrastructure Graph', Network],
-              ['monitoring', `Monitoring (${stats.activeAlerts} alerts)`, Activity],
-              ['security', 'Security & 6-MCP Sandbox', ShieldAlert],
-              ['rules', 'Risk Engine & Rules', Sliders],
-            ] as [ViewKey, string, React.ElementType][]
-          ).map(([key, label, Icon]) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setView(key)}
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
-                view === key
-                  ? 'bg-cyan-500/15 text-[var(--accent-cyan)] border border-cyan-500/40'
-                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-transparent hover:bg-[var(--bg-elevated)]'
-              }`}
-            >
-              <Icon className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>{label}</span>
-            </button>
-          ))}
-        </div>
+        {/* Sub-Navigation Bar */}
+        <nav aria-label="Primary portal sections" className="bg-[var(--bg-surface)] text-[var(--text-primary)] border-t border-[var(--border-subtle)]">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-6 flex flex-wrap gap-1">
+            {(
+              [
+                ['overview', 'Command Register', LayoutDashboard],
+                ['detail', 'Case Investigation File', Search],
+                ['graph', 'Infrastructure Correlation', Network],
+                ['monitoring', `Domain Monitoring (${stats.activeAlerts})`, Activity],
+                ['security', 'Security & MCP Controls', ShieldAlert],
+                ['rules', 'Risk Policy & Blacklists', Sliders],
+              ] as [ViewKey, string, React.ElementType][]
+            ).map(([key, label, Icon]) => {
+              const active = view === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => setView(key)}
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 text-xs font-semibold border-b-2 transition cursor-pointer ${
+                    active
+                      ? 'border-[var(--police-gold)] text-[var(--police-navy)] bg-[var(--bg-elevated)]'
+                      : 'border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-6 space-y-6">
+      <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 sm:px-6 py-6 space-y-5">
         {toast && (
           <div
             role="status"
-            className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-3 text-xs text-emerald-300 flex items-center justify-between gap-2"
+            className="rounded-md border border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] px-4 py-3 text-xs text-[var(--status-ok-text)] flex items-center justify-between gap-2 font-medium"
           >
             <span>{toast}</span>
             <button type="button" onClick={() => setToast(null)} className="font-mono underline cursor-pointer">
@@ -260,69 +277,75 @@ export default function DashboardApp() {
           </div>
         )}
 
-        {/* VIEW: COMMAND OVERVIEW */}
+        {/* VIEW: COMMAND REGISTER */}
         {view === 'overview' && (
-          <div className="space-y-6">
+          <div className="space-y-5">
             {/* KPI Summary Row */}
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="tactical-card rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-                <div className="text-xs font-semibold text-[var(--text-secondary)]">Scoped NCRP Cases</div>
-                <div className="mt-2 text-3xl font-bold font-mono">{investigations.length}</div>
-                <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  6-server MCP enriched · SHA-256 hashed
+              <div className="official-panel p-4 border-l-4 border-l-[var(--police-navy)]">
+                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+                  Assigned NCRP Cases
+                </div>
+                <div className="mt-1.5 text-3xl font-bold font-mono text-[var(--text-primary)]">
+                  {investigations.length}
+                </div>
+                <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                  6-server MCP enriched · SHA-256 manifest
                 </div>
               </div>
 
-              <div className="tactical-card rounded-xl border border-red-500/30 bg-red-500/5 p-4">
-                <div className="flex items-center justify-between text-xs font-semibold text-red-300">
+              <div className="official-panel p-4 border-l-4 border-l-[#B91C1C]">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--status-critical-text)]">
                   <span>Critical / High Risk</span>
                   <AlertOctagon className="w-4 h-4" />
                 </div>
-                <div className="mt-2 text-3xl font-bold font-mono text-red-300">
+                <div className="mt-1.5 text-3xl font-bold font-mono text-[var(--status-critical-text)]">
                   {stats.critical + stats.high}
                 </div>
-                <div className="mt-1 text-[11px] text-red-200/70">
+                <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
                   {stats.critical} Critical (≥75) · {stats.high} High (50–74)
                 </div>
               </div>
 
-              <div className="tactical-card rounded-xl border border-amber-500/30 bg-amber-500/5 p-4">
-                <div className="flex items-center justify-between text-xs font-semibold text-amber-300">
-                  <span>Pending Human Verification</span>
+              <div className="official-panel p-4 border-l-4 border-l-[#B48327]">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--status-high-text)]">
+                  <span>Pending Officer Review</span>
                   <Clock className="w-4 h-4" />
                 </div>
-                <div className="mt-2 text-3xl font-bold font-mono text-amber-300">{stats.pending}</div>
-                <div className="mt-1 text-[11px] text-amber-200/70">
-                  Mandatory officer gate before notice draft
+                <div className="mt-1.5 text-3xl font-bold font-mono text-[var(--status-high-text)]">
+                  {stats.pending}
+                </div>
+                <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                  Verification required before Sec 79(3)(b) draft
                 </div>
               </div>
 
-              <div className="tactical-card rounded-xl border border-cyan-500/30 bg-cyan-500/5 p-4">
-                <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent-cyan)]">
+              <div className="official-panel p-4 border-l-4 border-l-[#1D4ED8]">
+                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--status-medium-text)]">
                   <span>Monitoring Alerts</span>
                   <Activity className="w-4 h-4" />
                 </div>
-                <div className="mt-2 text-3xl font-bold font-mono text-[var(--accent-cyan)]">
+                <div className="mt-1.5 text-3xl font-bold font-mono text-[var(--status-medium-text)]">
                   {stats.activeAlerts}
                 </div>
-                <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-                  Across {monitoring.length} tracked domain(s)
+                <div className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                  Across {monitoring.length} authorised domain(s)
                 </div>
               </div>
             </section>
 
             {/* Filter & Consolidated Export Toolbar */}
-            <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 flex flex-wrap items-center justify-between gap-3">
+            <section className="official-panel p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
                 <div className="relative flex-1 max-w-sm">
                   <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
                   <input
                     type="search"
                     aria-label="Search investigations"
-                    placeholder="Search NCRP ref, domain, UPI, or fraud type…"
+                    placeholder="Search NCRP ref, domain, UPI, or fraud category…"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] pl-9 pr-3 py-2 text-xs"
+                    className="w-full rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] pl-9 pr-3 py-2 text-xs"
                   />
                 </div>
 
@@ -330,7 +353,7 @@ export default function DashboardApp() {
                   aria-label="Filter by risk level"
                   value={riskFilter}
                   onChange={(e) => setRiskFilter(e.target.value)}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-xs"
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
                 >
                   <option value="ALL">All Risk Bands</option>
                   <option value="Critical">Critical (75–100)</option>
@@ -343,7 +366,7 @@ export default function DashboardApp() {
                   aria-label="Sort cases"
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as 'score' | 'date')}
-                  className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-xs"
+                  className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
                 >
                   <option value="score">Sort by Risk Score</option>
                   <option value="date">Sort by Reported Date</option>
@@ -353,40 +376,42 @@ export default function DashboardApp() {
               <div className="flex flex-wrap gap-2">
                 <a
                   href="/api/investigations/all/report?format=csv"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] px-3 py-2 text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
                 >
-                  <Download className="w-3.5 h-3.5" /> Export CSV
+                  <Download className="w-3.5 h-3.5" /> Export CSV Register
                 </a>
                 <a
                   href="/api/investigations/all/report?format=xlsx"
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] px-3 py-2 text-xs font-semibold"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)]"
                 >
-                  <FileSpreadsheet className="w-3.5 h-3.5" /> Export XLSX
+                  <FileSpreadsheet className="w-3.5 h-3.5" /> Export XLSX Register
                 </a>
               </div>
             </section>
 
-            {/* Consolidated Intelligence Table (Expected Outputs §C) */}
-            <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
-              <div className="flex items-center justify-between mb-3">
-                <h2 className="text-base font-bold">Consolidated Intelligence Queue</h2>
+            {/* Consolidated Case Docket Table */}
+            <section className="official-panel overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] flex items-center justify-between">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                  Consolidated Cyber Patrolling Case Register
+                </h2>
                 <span className="text-xs font-mono text-[var(--text-muted)]">
                   Showing {filteredInvestigations.length} of {investigations.length} scoped records
                 </span>
               </div>
 
-              <div className="table-wrapper" tabIndex={0} role="region" aria-label="NCRP Intelligence Table">
+              <div className="table-wrapper p-4" tabIndex={0} role="region" aria-label="NCRP Intelligence Table">
                 <table className="w-full text-xs">
                   <thead>
-                    <tr className="text-left text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
+                    <tr className="text-left text-[var(--text-muted)] uppercase tracking-wider text-[11px] border-b border-[var(--border-subtle)]">
                       <th className="py-2.5 pr-3">Complaint Ref</th>
-                      <th className="py-2.5 pr-3">Domain / Indicator</th>
-                      <th className="py-2.5 pr-3">AI Recommended Type</th>
-                      <th className="py-2.5 pr-3">Blacklist</th>
+                      <th className="py-2.5 pr-3">Domain / Infrastructure</th>
+                      <th className="py-2.5 pr-3">Advisory Classification</th>
+                      <th className="py-2.5 pr-3">Threat Feed</th>
                       <th className="py-2.5 pr-3">Payment / UPI</th>
-                      <th className="py-2.5 pr-3">Risk Score</th>
-                      <th className="py-2.5 pr-3">Human Review</th>
-                      <th className="py-2.5 text-right">Inspect</th>
+                      <th className="py-2.5 pr-3">Weighted Score</th>
+                      <th className="py-2.5 pr-3">Officer Status</th>
+                      <th className="py-2.5 text-right">Docket</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -395,10 +420,10 @@ export default function DashboardApp() {
                       return (
                         <tr
                           key={inv.indicator.indicatorId}
-                          className="hover:bg-[var(--bg-elevated)]/60 transition"
+                          className="hover:bg-[var(--bg-elevated)] transition"
                         >
                           <td className="py-3 pr-3 font-mono whitespace-nowrap">
-                            <div className="font-bold text-[var(--accent-cyan)]">
+                            <div className="font-bold text-[var(--police-navy)]">
                               {inv.complaint.ncrpReference}
                             </div>
                             <div className="text-[10px] text-[var(--text-muted)]">
@@ -406,25 +431,27 @@ export default function DashboardApp() {
                             </div>
                           </td>
                           <td className="py-3 pr-3">
-                            <div className="font-mono font-semibold">{inv.domainIntel.domain}</div>
-                            <div className="text-[10px] text-[var(--text-muted)]">
+                            <div className="font-mono font-semibold text-[var(--text-primary)]">
+                              {inv.domainIntel.domain}
+                            </div>
+                            <div className="text-[10px] text-[var(--text-muted)] font-mono">
                               {inv.domainIntel.resolvedIps[0] ?? 'N/A'} · {inv.domainIntel.asn}
                             </div>
                           </td>
                           <td className="py-3 pr-3">
-                            <div>{inv.riskAssessment.recommendedCategory}</div>
+                            <div className="font-medium">{inv.riskAssessment.recommendedCategory}</div>
                             <div className="text-[10px] text-[var(--text-muted)]">
-                              Conf: {Math.round(inv.riskAssessment.aiConfidence * 100)}%
+                              Advisory Confidence: {Math.round(inv.riskAssessment.aiConfidence * 100)}%
                             </div>
                           </td>
                           <td className="py-3 pr-3 whitespace-nowrap font-mono">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-semibold ${
+                              className={`px-2 py-0.5 rounded border text-[10px] font-semibold ${
                                 tm?.matchStatus === 'Confirmed Blacklisted'
-                                  ? 'bg-red-500/20 text-red-300'
+                                  ? 'bg-[var(--status-critical-bg)] border-[var(--status-critical-border)] text-[var(--status-critical-text)]'
                                   : tm?.matchStatus === 'Reported' || tm?.matchStatus === 'Suspected'
-                                  ? 'bg-amber-500/20 text-amber-300'
-                                  : 'bg-slate-700/60 text-slate-300'
+                                  ? 'bg-[var(--status-high-bg)] border-[var(--status-high-border)] text-[var(--status-high-text)]'
+                                  : 'bg-[var(--bg-inset)] border-[var(--border-subtle)] text-[var(--text-secondary)]'
                               }`}
                             >
                               {tm?.matchStatus ?? 'Unknown'}
@@ -438,25 +465,25 @@ export default function DashboardApp() {
                           </td>
                           <td className="py-3 pr-3 whitespace-nowrap">
                             <span
-                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono font-bold ${
+                              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded border font-mono font-bold ${
                                 inv.riskAssessment.riskLevel === 'Critical'
-                                  ? 'bg-red-500/20 text-red-300'
+                                  ? 'bg-[var(--status-critical-bg)] border-[var(--status-critical-border)] text-[var(--status-critical-text)]'
                                   : inv.riskAssessment.riskLevel === 'High'
-                                  ? 'bg-amber-500/20 text-amber-300'
+                                  ? 'bg-[var(--status-high-bg)] border-[var(--status-high-border)] text-[var(--status-high-text)]'
                                   : inv.riskAssessment.riskLevel === 'Medium'
-                                  ? 'bg-cyan-500/20 text-cyan-300'
-                                  : 'bg-emerald-500/20 text-emerald-300'
+                                  ? 'bg-[var(--status-medium-bg)] border-[var(--status-medium-border)] text-[var(--status-medium-text)]'
+                                  : 'bg-[var(--status-ok-bg)] border-[var(--status-ok-border)] text-[var(--status-ok-text)]'
                               }`}
                             >
                               {inv.riskAssessment.overallScore}/100 ({inv.riskAssessment.riskLevel})
                             </span>
                           </td>
                           <td className="py-3 pr-3 whitespace-nowrap">
-                            <span className="inline-flex items-center gap-1 text-xs">
+                            <span className="inline-flex items-center gap-1 text-xs font-medium">
                               {inv.review.decision === 'Confirmed' ? (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[var(--status-ok-text)]" />
                               ) : (
-                                <Clock className="w-3.5 h-3.5 text-amber-400" />
+                                <Clock className="w-3.5 h-3.5 text-[var(--status-high-text)]" />
                               )}
                               {inv.review.decision}
                             </span>
@@ -468,9 +495,9 @@ export default function DashboardApp() {
                                 setSelectedId(inv.indicator.indicatorId);
                                 setView('detail');
                               }}
-                              className="inline-flex items-center gap-1 rounded-lg border border-cyan-500/40 bg-cyan-500/10 hover:bg-cyan-500/20 px-2.5 py-1.5 text-xs font-semibold text-[var(--accent-cyan)] cursor-pointer"
+                              className="inline-flex items-center gap-1 rounded bg-[var(--police-navy)] hover:bg-[var(--police-navy-hover)] px-2.5 py-1.5 text-xs font-semibold text-white cursor-pointer"
                             >
-                              Open <ChevronRight className="w-3.5 h-3.5" />
+                              Open File <ChevronRight className="w-3.5 h-3.5" />
                             </button>
                           </td>
                         </tr>
@@ -483,18 +510,18 @@ export default function DashboardApp() {
           </div>
         )}
 
-        {/* VIEW: INVESTIGATION PROFILE */}
+        {/* VIEW: CASE INVESTIGATION FILE */}
         {view === 'detail' && selectedBundle && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
-              <label htmlFor="case-switcher" className="text-xs font-semibold text-[var(--text-secondary)]">
-                Active Investigation:
+              <label htmlFor="case-switcher" className="text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                Active Case Docket:
               </label>
               <select
                 id="case-switcher"
                 value={selectedBundle.indicator.indicatorId}
                 onChange={(e) => setSelectedId(e.target.value)}
-                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-mono"
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-mono"
               >
                 {investigations.map((inv) => (
                   <option key={inv.indicator.indicatorId} value={inv.indicator.indicatorId}>
@@ -523,7 +550,7 @@ export default function DashboardApp() {
           </div>
         )}
 
-        {/* VIEW: INFRASTRUCTURE GRAPH */}
+        {/* VIEW: INFRASTRUCTURE CORRELATION */}
         {view === 'graph' && (
           <InfrastructureGraph investigations={investigations} selectedIndicatorId={null} />
         )}
@@ -538,10 +565,10 @@ export default function DashboardApp() {
           />
         )}
 
-        {/* VIEW: SECURITY & 6-MCP SANDBOX */}
+        {/* VIEW: SECURITY & 6-MCP CONTROLS */}
         {view === 'security' && <SecurityConsole csrfToken={csrfToken} />}
 
-        {/* VIEW: CONFIGURABLE RISK RULES */}
+        {/* VIEW: RISK POLICY & BLACKLISTS */}
         {view === 'rules' && riskConfig && (
           <RulesConfigPanel
             config={riskConfig}

@@ -1,45 +1,102 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
-  --bg-canvas: #060911;
-  --bg-surface: #0d1320;
-  --bg-elevated: #121b2d;
-  --bg-inset: #080d17;
-  --border-subtle: rgba(148, 163, 184, 0.16);
-  --border-strong: rgba(56, 189, 248, 0.35);
-  --text-primary: #eef2f8;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --accent-cyan: #22d3ee;
-  --accent-blue: #3b82f6;
-  --accent-emerald: #10b981;
-  --accent-amber: #f59e0b;
-  --accent-crimson: #ef4444;
-  --scrollbar-track: #090e1a;
-  --scrollbar-thumb: #334155;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-  accent-color: #22d3ee;
-}
-
-html[data-theme="daylight"] {
   color-scheme: light;
-  --bg-canvas: #f1f5f9;
+  /* Official Police Department & Law Enforcement Palette (Formal Daylight Default) */
+  --bg-canvas: #f2f4f8;
   --bg-surface: #ffffff;
   --bg-elevated: #f8fafc;
-  --bg-inset: #e2e8f0;
-  --border-subtle: rgba(15, 23, 42, 0.14);
-  --border-strong: rgba(2, 132, 199, 0.45);
+  --bg-inset: #eef2f7;
+  --bg-masthead: #0e2240;
+  --bg-masthead-strip: #081529;
+  --text-on-masthead: #f8fafc;
+  --text-muted-masthead: #cbd5e1;
+
+  --border-subtle: #d5dce6;
+  --border-strong: #1e3a6d;
+
   --text-primary: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #475569;
-  --accent-cyan: #0284c7;
-  --accent-blue: #1d4ed8;
-  --accent-emerald: #059669;
-  --accent-amber: #d97706;
-  --accent-crimson: #dc2626;
+  --text-muted: #526277;
+
+  --police-navy: #132b51;
+  --police-navy-hover: #0d1f3c;
+  --police-gold: #b48327;
+  --police-gold-soft: #fef9ec;
+
+  --accent-primary: #132b51;
+  --accent-primary-text: #ffffff;
+  --accent-link: #1d4ed8;
+
+  /* Semantic Status Tokens (High-Contrast WCAG AA) */
+  --status-critical-bg: #fef2f2;
+  --status-critical-border: #fca5a5;
+  --status-critical-text: #991b1b;
+
+  --status-high-bg: #fffbeb;
+  --status-high-border: #fcd34d;
+  --status-high-text: #92400e;
+
+  --status-medium-bg: #eff6ff;
+  --status-medium-border: #93c5fd;
+  --status-medium-text: #1e40af;
+
+  --status-ok-bg: #f0fdf4;
+  --status-ok-border: #86efac;
+  --status-ok-text: #166534;
+
   --scrollbar-track: #e2e8f0;
   --scrollbar-thumb: #64748b;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  accent-color: var(--police-navy);
+}
+
+html[data-theme="night"] {
+  color-scheme: dark;
+  /* Night-Shift Control Room Duty Mode */
+  --bg-canvas: #091220;
+  --bg-surface: #0f1c30;
+  --bg-elevated: #15253f;
+  --bg-inset: #0b1628;
+  --bg-masthead: #07101f;
+  --bg-masthead-strip: #040914;
+  --text-on-masthead: #f1f5f9;
+  --text-muted-masthead: #94a3b8;
+
+  --border-subtle: #243652;
+  --border-strong: #c99a3b;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+
+  --police-navy: #2563eb;
+  --police-navy-hover: #3b82f6;
+  --police-gold: #d4a442;
+  --police-gold-soft: rgba(212, 164, 66, 0.14);
+
+  --accent-primary: #c99a3b;
+  --accent-primary-text: #091220;
+  --accent-link: #60a5fa;
+
+  --status-critical-bg: rgba(185, 28, 28, 0.18);
+  --status-critical-border: rgba(248, 113, 113, 0.45);
+  --status-critical-text: #fca5a5;
+
+  --status-high-bg: rgba(180, 83, 9, 0.18);
+  --status-high-border: rgba(251, 191, 36, 0.45);
+  --status-high-text: #fcd34d;
+
+  --status-medium-bg: rgba(29, 78, 216, 0.18);
+  --status-medium-border: rgba(96, 165, 250, 0.45);
+  --status-medium-text: #93c5fd;
+
+  --status-ok-bg: rgba(21, 128, 61, 0.18);
+  --status-ok-border: rgba(74, 222, 128, 0.45);
+  --status-ok-text: #86efac;
+
+  --scrollbar-track: #0b1628;
+  --scrollbar-thumb: #3b5173;
 }
 
 @theme inline {
@@ -53,26 +110,10 @@ body {
   background: var(--bg-canvas);
   color: var(--text-primary);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(34, 211, 238, 0.08), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 85% 0%, rgba(59, 130, 246, 0.07), transparent 55%);
-}
-
-html[data-theme="daylight"] body {
-  background-image:
-    radial-gradient(ellipse 80% 50% at 15% -10%, rgba(2, 132, 199, 0.06), transparent 60%),
-    radial-gradient(ellipse 60% 45% at 85% 0%, rgba(37, 99, 235, 0.05), transparent 55%);
-}
-
-.cyber-grid-bg {
-  background-size: 32px 32px;
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-cyan);
+  outline: 2px solid var(--police-gold);
   outline-offset: 2px;
 }
 
@@ -80,8 +121,8 @@ dialog:modal {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: rgba(2, 6, 14, 0.78);
-  backdrop-filter: blur(4px);
+  background: rgba(8, 21, 41, 0.65);
+  backdrop-filter: blur(2px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -92,8 +133,15 @@ dialog::backdrop {
   container-type: inline-size;
 }
 
+.official-panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
 @media (forced-colors: active) {
-  .tactical-card {
+  .official-panel {
     border: 1px solid CanvasText;
   }
 }

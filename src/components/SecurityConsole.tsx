@@ -127,57 +127,59 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
     <div className="space-y-6">
       {/* Top Security Posture Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-emerald-300">
+        <div className="official-panel p-4 border-l-4 border-l-[#15803D]">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--status-ok-text)]">
             <span>Audit Hash Chain</span>
             <ShieldCheck className="w-4 h-4" />
           </div>
-          <div className="mt-2 text-lg font-bold font-mono">
+          <div className="mt-1.5 text-lg font-bold font-mono text-[var(--status-ok-text)]">
             {snapshot?.auditChainVerification.valid ? 'INTACT & VERIFIED' : 'VERIFYING…'}
           </div>
-          <div className="text-[11px] text-emerald-200/80 mt-0.5">
+          <div className="text-[11px] text-[var(--text-secondary)] mt-0.5">
             {snapshot?.auditChainVerification.checkedCount ?? 0} immutable SHA-256 links
           </div>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-[var(--accent-cyan)]">
+        <div className="official-panel p-4 border-l-4 border-l-[var(--police-navy)]">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--police-navy)]">
             <span>SSRF / Metadata Blocks</span>
             <Lock className="w-4 h-4" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono">
+          <div className="mt-1.5 text-2xl font-bold font-mono">
             {snapshot?.securityStats.ssrfBlockedCount ?? 0}
           </div>
-          <div className="text-[11px] text-[var(--text-muted)]">Private IP &amp; 169.254.169.254 denied</div>
+          <div className="text-[11px] text-[var(--text-secondary)]">Private IP &amp; 169.254.169.254 denied</div>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-300">
+        <div className="official-panel p-4 border-l-4 border-l-[#B48327]">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--status-high-text)]">
             <span>Prompt Injections Stopped</span>
             <ShieldAlert className="w-4 h-4" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono">
+          <div className="mt-1.5 text-2xl font-bold font-mono">
             {snapshot?.securityStats.promptInjectionBlockedCount ?? 0}
           </div>
-          <div className="text-[11px] text-[var(--text-muted)]">Untrusted payloads quarantined</div>
+          <div className="text-[11px] text-[var(--text-secondary)]">Untrusted payloads quarantined</div>
         </div>
 
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-red-300">
+        <div className="official-panel p-4 border-l-4 border-l-[#B91C1C]">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-[var(--status-critical-text)]">
             <span>Auth / Brute-Force Blocks</span>
             <XCircle className="w-4 h-4" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono">
+          <div className="mt-1.5 text-2xl font-bold font-mono">
             {snapshot?.securityStats.authBlockedCount ?? 0}
           </div>
-          <div className="text-[11px] text-[var(--text-muted)]">RBAC + Fetch Metadata active</div>
+          <div className="text-[11px] text-[var(--text-secondary)]">RBAC + Fetch Metadata active</div>
         </div>
       </section>
 
-      {/* Live Attack Defense Sandboxes */}
+      {/* Security Control Verification Consoles */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-          <h3 className="text-base font-bold">Live SSRF &amp; Network Egress Firewall Tester</h3>
+        <section className="official-panel p-5 space-y-3">
+          <h3 className="text-sm font-bold uppercase tracking-wider border-b border-[var(--border-subtle)] pb-2">
+            SSRF &amp; Network Egress Firewall Verification
+          </h3>
           <p className="text-xs text-[var(--text-secondary)]">
             Tests real server-side DNS resolution + CIDR filtering (RFC1918, loopback, link-local cloud metadata, file://, hex IPs).
           </p>
@@ -193,7 +195,7 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
                 key={u}
                 type="button"
                 onClick={() => runSsrfProbe(u)}
-                className="px-2 py-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-inset)] hover:border-[var(--border-strong)] font-mono cursor-pointer"
+                className="px-2 py-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] font-mono cursor-pointer"
               >
                 {u}
               </button>
@@ -204,22 +206,22 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
               aria-label="Test SSRF URL"
               value={ssrfUrl}
               onChange={(e) => setSsrfUrl(e.target.value)}
-              className="flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-2 text-xs font-mono"
+              className="flex-1 rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-mono"
             />
             <button
               type="button"
               onClick={() => runSsrfProbe(ssrfUrl)}
-              className="px-3.5 py-2 rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs cursor-pointer"
+              className="px-3.5 py-2 rounded bg-[var(--police-navy)] hover:bg-[var(--police-navy-hover)] text-white font-bold text-xs cursor-pointer"
             >
-              Test Egress
+              Verify Egress
             </button>
           </div>
           {ssrfResult && (
             <div
-              className={`rounded-lg border p-3 text-xs font-mono ${
+              className={`rounded border p-3 text-xs font-mono ${
                 ssrfResult.startsWith('BLOCKED')
-                  ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
-                  : 'border-cyan-500/40 bg-cyan-500/10 text-cyan-200'
+                  ? 'border-[var(--status-ok-border)] bg-[var(--status-ok-bg)] text-[var(--status-ok-text)]'
+                  : 'border-[var(--status-medium-border)] bg-[var(--status-medium-bg)] text-[var(--status-medium-text)]'
               }`}
             >
               {ssrfResult}
@@ -227,32 +229,34 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
           )}
         </section>
 
-        <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-          <h3 className="text-base font-bold">Prompt Injection &amp; XSS Sanitizer Tester</h3>
+        <section className="official-panel p-5 space-y-3">
+          <h3 className="text-sm font-bold uppercase tracking-wider border-b border-[var(--border-subtle)] pb-2">
+            Prompt Injection &amp; XSS Sanitizer Verification
+          </h3>
           <p className="text-xs text-[var(--text-secondary)]">
-            Validates that adversarial webpage text or complaint narratives are quarantined and never alter deterministic scores or invoke tools.
+            Validates that adversarial webpage text or complaint narratives are quarantined and cannot alter deterministic scores or invoke tools.
           </p>
           <textarea
             aria-label="Test prompt injection payload"
             rows={3}
             value={promptPayload}
             onChange={(e) => setPromptPayload(e.target.value)}
-            className="w-full rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 text-xs font-mono"
+            className="w-full rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs font-mono"
           />
           <button
             type="button"
             onClick={runPromptFirewall}
-            className="px-4 py-2 rounded-lg bg-amber-500 text-slate-950 font-bold text-xs cursor-pointer"
+            className="px-4 py-2 rounded bg-[var(--police-navy)] hover:bg-[var(--police-navy-hover)] text-white font-bold text-xs cursor-pointer border-b-2 border-[#C99A3B]"
           >
             Run Prompt Injection Firewall
           </button>
           {promptResult && (
-            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3 text-xs space-y-1.5">
-              <div className="font-bold text-amber-300">
+            <div className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs space-y-1.5">
+              <div className="font-bold text-[var(--status-high-text)]">
                 Injection Detected: {promptResult.promptInjectionDetected ? 'YES (QUARANTINED)' : 'NO'}
               </div>
               {promptResult.findings.length > 0 && (
-                <div className="font-mono text-[11px] text-red-300">
+                <div className="font-mono text-[11px] text-[var(--status-critical-text)]">
                   Rules Triggered: {promptResult.findings.join(' | ')}
                 </div>
               )}
@@ -265,11 +269,11 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
       </div>
 
       {/* 6-Server Bounded MCP Ecosystem & Tool Sandbox */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-4">
-        <div className="flex items-center justify-between flex-wrap gap-2">
+      <section className="official-panel p-5 space-y-4">
+        <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <div>
-            <h3 className="text-base font-bold flex items-center gap-2">
-              <Cpu className="w-4 h-4 text-[var(--accent-cyan)]" /> 6-Server Bounded MCP Ecosystem
+            <h3 className="text-sm font-bold uppercase tracking-wider flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-[var(--police-navy)]" /> 6-Server Bounded MCP Ecosystem
             </h3>
             <p className="text-xs text-[var(--text-secondary)]">
               Narrowly scoped tool boundaries with strict Zod schema contracts and allowlists (Addendum §1–2, §8).
@@ -279,9 +283,9 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {snapshot?.mcpManifests.map((m) => (
-            <div key={m.serverId} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-inset)] p-3.5 space-y-2">
+            <div key={m.serverId} className="rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--accent-cyan)]">{m.name}</span>
+                <span className="text-xs font-bold text-[var(--police-navy)]">{m.name}</span>
                 <span className="text-[10px] font-mono text-[var(--text-muted)]">{m.serverId}</span>
               </div>
               <p className="text-[11px] text-[var(--text-secondary)]">{m.purpose}</p>
@@ -292,17 +296,17 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
                   </span>
                 ))}
               </div>
-              <div className="text-[10px] text-emerald-300/90 border-t border-[var(--border-subtle)] pt-1.5">
+              <div className="text-[10px] text-[var(--status-ok-text)] border-t border-[var(--border-subtle)] pt-1.5 font-medium">
                 Boundary: {m.trustBoundary}
               </div>
             </div>
           ))}
         </div>
 
-        {/* Interactive MCP Tool Sandbox */}
-        <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-inset)] p-4 space-y-3">
-          <div className="text-xs font-bold flex items-center gap-1.5 text-[var(--accent-cyan)]">
-            <Terminal className="w-4 h-4" /> Test Bounded MCP Tool Allowlist
+        {/* Bounded MCP Tool Invocation */}
+        <div className="rounded border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4 space-y-3">
+          <div className="text-xs font-bold flex items-center gap-1.5 text-[var(--police-navy)]">
+            <Terminal className="w-4 h-4" /> Verify Bounded MCP Tool Allowlist
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
             <select
@@ -314,7 +318,7 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
                 const firstTool = snapshot?.mcpManifests.find((m) => m.serverId === next)?.allowedTools[0];
                 if (firstTool) setMcpTool(firstTool);
               }}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-mono"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-mono"
             >
               {snapshot?.mcpManifests.map((m) => (
                 <option key={m.serverId} value={m.serverId}>
@@ -328,45 +332,47 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
               value={mcpTool}
               onChange={(e) => setMcpTool(e.target.value)}
               placeholder={selectedManifest?.allowedTools[0] ?? 'tool_name'}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-mono"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-mono"
             />
 
             <input
               aria-label="MCP Target"
               value={mcpTarget}
               onChange={(e) => setMcpTarget(e.target.value)}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-mono"
+              className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-mono"
             />
 
             <button
               type="button"
               onClick={runMcpTool}
-              className="rounded-lg bg-cyan-500 text-slate-950 font-bold text-xs px-4 py-2 cursor-pointer"
+              className="rounded bg-[var(--police-navy)] hover:bg-[var(--police-navy-hover)] text-white font-bold text-xs px-4 py-2 cursor-pointer"
             >
               Invoke Tool
             </button>
           </div>
           {mcpOutput && (
-            <pre className="rounded-lg bg-[var(--bg-surface)] p-3 text-[11px] font-mono overflow-auto max-h-40 text-cyan-200">
+            <pre className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-[11px] font-mono overflow-auto max-h-40 text-[var(--text-primary)]">
               {mcpOutput}
             </pre>
           )}
         </div>
       </section>
 
-      {/* Immutable Hash-Chained Audit Log */}
-      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-5 space-y-3">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
+      {/* Immutable Hash-Chained Audit Ledger */}
+      <section className="official-panel p-5 space-y-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap border-b border-[var(--border-subtle)] pb-2.5">
           <div>
-            <h3 className="text-base font-bold">Tamper-Evident Append-Only Audit Ledger</h3>
+            <h3 className="text-sm font-bold uppercase tracking-wider">
+              Tamper-Evident Append-Only Audit Ledger
+            </h3>
             <p className="text-xs text-[var(--text-secondary)]">
-              Every security block, ingestion, verification, and rule change is chained with SHA-256(prevHash + payload).
+              Every security block, ingestion, verification, and policy change is chained with SHA-256(prevHash + payload).
             </p>
           </div>
           <button
             type="button"
             onClick={loadSecurityData}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-inset)] px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" /> Re-Verify SHA-256 Chain
           </button>
@@ -378,7 +384,7 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
               <tr className="text-left text-[var(--text-muted)] border-b border-[var(--border-subtle)]">
                 <th className="py-2 pr-3">Seq</th>
                 <th className="py-2 pr-3">Timestamp</th>
-                <th className="py-2 pr-3">Actor</th>
+                <th className="py-2 pr-3">Officer / Actor</th>
                 <th className="py-2 pr-3">Action</th>
                 <th className="py-2 pr-3">Details</th>
                 <th className="py-2">Entry Hash</th>
@@ -392,19 +398,19 @@ export default function SecurityConsole({ csrfToken }: SecurityConsoleProps) {
                   <td className="py-2 pr-3 font-mono">{log.username} ({log.role})</td>
                   <td className="py-2 pr-3">
                     <span
-                      className={`px-2 py-0.5 rounded font-mono text-[10px] font-bold ${
+                      className={`px-2 py-0.5 rounded border font-mono text-[10px] font-bold ${
                         log.severity === 'SECURITY_BLOCK'
-                          ? 'bg-red-500/20 text-red-300'
+                          ? 'bg-[var(--status-critical-bg)] border-[var(--status-critical-border)] text-[var(--status-critical-text)]'
                           : log.severity === 'WARN'
-                          ? 'bg-amber-500/20 text-amber-300'
-                          : 'bg-cyan-500/15 text-cyan-300'
+                          ? 'bg-[var(--status-high-bg)] border-[var(--status-high-border)] text-[var(--status-high-text)]'
+                          : 'bg-[var(--status-medium-bg)] border-[var(--status-medium-border)] text-[var(--status-medium-text)]'
                       }`}
                     >
                       {log.action}
                     </span>
                   </td>
                   <td className="py-2 pr-3 text-[var(--text-secondary)]">{log.details}</td>
-                  <td className="py-2 font-mono text-[11px] text-emerald-300">
+                  <td className="py-2 font-mono text-[11px] text-[var(--status-ok-text)]">
                     <span className="inline-flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3" /> {log.entryHash.slice(0, 14)}…
                     </span>

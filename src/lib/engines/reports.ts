@@ -346,43 +346,43 @@ export function generateSelfContainedHtmlReport(bundle: InvestigationBundle): st
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:;" />
   <title>Cyber Intelligence Profile — ${escapeHtml(complaint.ncrpReference)}</title>
   <style>
-    :root { color-scheme: dark; --bg: #070b12; --card: #111827; --border: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --cyan: #22d3ee; --red: #ef4444; --amber: #f59e0b; --green: #10b981; }
+    :root { color-scheme: light; --bg: #f2f4f8; --card: #ffffff; --border: #d5dce6; --text: #0f172a; --muted: #475569; --navy: #0e2240; --gold: #c99a3b; --red: #b91c1c; --amber: #b45309; --green: #15803d; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; padding: 24px; }
     .container { max-width: 1120px; margin: 0 auto; }
-    .header { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(34,211,238,0.12); color: var(--cyan); border: 1px solid rgba(34,211,238,0.3); }
-    .nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
-    .nav button { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; }
-    .nav button[aria-selected="true"] { background: rgba(34,211,238,0.15); border-color: var(--cyan); color: var(--cyan); }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+    .header { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; background: var(--navy); color: #f8fafc; border-bottom: 3px solid var(--gold); border-radius: 6px; padding: 20px; margin-bottom: 16px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; background: rgba(201,154,59,0.18); color: #e5c16c; border: 1px solid rgba(201,154,59,0.45); letter-spacing: 0.04em; }
+    .nav { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); background: #fff; padding: 0 8px; border-radius: 6px 6px 0 0; }
+    .nav button { background: transparent; color: var(--muted); border: none; border-bottom: 2px solid transparent; padding: 10px 14px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    .nav button[aria-selected="true"] { border-bottom-color: var(--gold); color: var(--navy); background: #f8fafc; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 20px; margin-bottom: 16px; }
     .panel[hidden] { display: none; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
-    th { color: var(--muted); font-weight: 600; }
-    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #0b1220; padding: 2px 6px; border-radius: 4px; color: var(--cyan); word-break: break-all; }
-    .bar-track { height: 10px; background: #0b1220; border-radius: 999px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, #06b6d4, #ef4444); }
-    .notice { font-size: 12px; color: var(--muted); border-left: 3px solid var(--amber); padding-left: 12px; margin-top: 12px; }
+    th { color: var(--muted); font-weight: 600; background: #f8fafc; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #eef2f7; padding: 2px 6px; border-radius: 4px; color: var(--navy); word-break: break-all; }
+    .bar-track { height: 10px; background: #eef2f7; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--navy); }
+    .notice { font-size: 12px; color: #92400e; background: #fffbeb; border: 1px solid #fcd34d; border-left: 4px solid #b45309; padding: 10px 12px; border-radius: 4px; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="container">
     <div class="header">
       <div>
-        <span class="badge">CYBER INTELLIGENCE PROFILE · SELF-CONTAINED OFFLINE REPORT</span>
+        <span class="badge">CYBER CRIME WING · OFFLINE INTELLIGENCE PROFILE</span>
         <h1 style="margin: 10px 0 6px; font-size: 22px;">Case: ${escapeHtml(complaint.ncrpReference)} (${escapeHtml(complaint.complaintId)})</h1>
-        <p style="margin: 0; color: var(--muted);">Domain / Target: <code>${escapeHtml(domainIntel.domain)}</code> · Indicator: <code>${escapeHtml(indicator.indicatorId)}</code></p>
-        <p style="margin: 6px 0 0; font-size: 12px; color: var(--muted);">Generated: ${escapeHtml(new Date().toISOString())} · Rule Engine: ${escapeHtml(riskAssessment.ruleVersion)}</p>
+        <p style="margin: 0; color: #cbd5e1;">Domain / Target: <code style="background:rgba(255,255,255,0.12);color:#e5c16c;">${escapeHtml(domainIntel.domain)}</code> · Indicator: <code style="background:rgba(255,255,255,0.12);color:#e5c16c;">${escapeHtml(indicator.indicatorId)}</code></p>
+        <p style="margin: 6px 0 0; font-size: 12px; color: #94a3b8;">Generated: ${escapeHtml(new Date().toISOString())} · Rule Engine: ${escapeHtml(riskAssessment.ruleVersion)}</p>
       </div>
       <div style="text-align: right;">
-        <div style="font-size: 12px; color: var(--muted);">INVESTIGATION STATUS</div>
+        <div style="font-size: 12px; color: #cbd5e1;">INVESTIGATION STATUS</div>
         <div style="font-size: 16px; font-weight: 700; margin: 4px 0;">${escapeHtml(review.decision)}</div>
-        <div style="font-size: 28px; font-weight: 800; color: ${riskAssessment.overallScore >= 75 ? '#ef4444' : riskAssessment.overallScore >= 50 ? '#f59e0b' : '#10b981'};">
+        <div style="font-size: 28px; font-weight: 800; color: ${riskAssessment.overallScore >= 75 ? '#fca5a5' : riskAssessment.overallScore >= 50 ? '#fcd34d' : '#86efac'};">
           ${escapeHtml(riskAssessment.overallScore)}/100 (${escapeHtml(riskAssessment.riskLevel)})
         </div>
-        <div style="font-size: 12px; color: var(--muted);">Active Red Flags: ${activeFlags.length} · Evidence Items: ${evidenceFiles.length}</div>
+        <div style="font-size: 12px; color: #cbd5e1;">Active Red Flags: ${activeFlags.length} · Evidence Items: ${evidenceFiles.length}</div>
       </div>
     </div>
 
@@ -413,7 +413,7 @@ export function generateSelfContainedHtmlReport(bundle: InvestigationBundle): st
         </div>
         <div>
           <h3>Complaint Narrative &amp; Extracted Span</h3>
-          <p style="font-size:13px;background:#0b1220;padding:12px;border-radius:8px;border:1px solid var(--border);">${escapeHtml(complaint.narrative)}</p>
+          <p style="font-size:13px;background:#f8fafc;padding:12px;border-radius:6px;border:1px solid var(--border);">${escapeHtml(complaint.narrative)}</p>
           <p style="font-size:12px;color:var(--muted);">Extracted <code>${escapeHtml(indicator.type)}</code>: <code>${escapeHtml(indicator.normalizedValue)}</code> (offsets ${indicator.startOffset}–${indicator.endOffset})</p>
         </div>
       </div>
